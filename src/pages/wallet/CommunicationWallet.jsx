@@ -15,13 +15,14 @@ const CommunicationWallet = () => {
   const merchantId = useMemo(() => {
     const raw = user?.merchantId || user?.merchant_id || localStorage.getItem('merchantId');
     const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   }, [user]);
 
   const roleNorm = String(user?.role || localStorage.getItem('role') || '').toLowerCase();
   const canManageQuotas = roleNorm.includes('merchant') || roleNorm.includes('admin') || roleNorm.includes('software');
 
   const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState(null);
   const [wallet, setWallet] = useState({
     balance: 0,
     lowBalanceThreshold: 100,
@@ -48,7 +49,13 @@ const CommunicationWallet = () => {
   const [savingQuota, setSavingQuota] = useState(false);
 
   const loadWalletData = useCallback(async () => {
+    if (!merchantId) {
+      setApiError('Merchant ID not found for the logged-in user.');
+      setLoading(false);
+      return;
+    }
     setLoading(true);
+    setApiError(null);
     try {
       const [balRes, txRes, brRes] = await Promise.all([
         walletApi.getBalance(merchantId),
@@ -73,6 +80,7 @@ const CommunicationWallet = () => {
       setBranches(Array.isArray(brList) ? brList : []);
     } catch (err) {
       console.error('Failed to load communication wallet data:', err);
+      setApiError(err?.response?.data?.message || err?.message || 'Unable to load wallet data from backend.');
     } finally {
       setLoading(false);
     }
@@ -175,6 +183,12 @@ const CommunicationWallet = () => {
             )}
           </div>
         </div>
+
+        {apiError && (
+          <div style={{ padding: '14px 18px', borderRadius: '12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.35)', color: '#fca5a5', fontSize: '13px' }}>
+            ⚠️ {apiError}
+          </div>
+        )}
 
         {/* Summary KPI Cards */}
         <div className="wallet-kpi-grid">
