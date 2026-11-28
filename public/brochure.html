@@ -3,1101 +3,1072 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>eCollect | Smart Payment Solutions — Product Brochure</title>
+  <title>eCollect | Smart Payment Solutions — Executive Brochure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    /* ─── Reset & Base ─── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --primary: #7c3aed;
-      --primary-light: #a78bfa;
-      --primary-dark: #4c1d95;
-      --accent: #06b6d4;
-      --accent2: #10b981;
-      --accent3: #f59e0b;
-      --accent4: #ef4444;
-      --dark: #0a0a0f;
-      --dark2: #0f0f1a;
-      --dark3: #13131f;
-      --surface: #16162a;
-      --surface2: #1c1c30;
-      --border: rgba(124,58,237,0.18);
-      --text: #e8e8f4;
-      --text-muted: #9898b8;
-      --text-dim: #5858a0;
-      --white: #ffffff;
-      --grad1: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
-      --grad2: linear-gradient(135deg, #4c1d95 0%, #0e7490 100%);
-      --grad3: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-      --shadow-glow: 0 0 60px rgba(124,58,237,0.25);
+      --bg: #070913;
+      --bg-deep: #04060d;
+      --glass: rgba(17, 22, 42, 0.56);
+      --glass-strong: rgba(20, 26, 52, 0.78);
+      --glass-light: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-glow: rgba(139, 92, 246, 0.38);
+      --primary: #8b5cf6;
+      --primary-soft: #c4b5fd;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --grad: linear-gradient(135deg, #a78bfa 0%, #38bdf8 55%, #34d399 100%);
+      --grad-btn: linear-gradient(135deg, #7c3aed 0%, #0891b2 100%);
     }
 
     html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: var(--dark);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ─── Print ─── */
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #111 !important; }
-      .page { page-break-after: always; }
+    /* ─── Ambient Glassmorphic Backdrop ─── */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.12), transparent 50%),
+        var(--bg);
     }
 
-    /* ─── Page Wrapper ─── */
-    .page {
-      min-height: 100vh;
-      position: relative;
-      overflow: hidden;
+    .ambient-photo {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background: url('./login-3d-glass.jpg') center/cover no-repeat;
+      opacity: 0.14;
+      filter: blur(8px) saturate(1.2);
+      transform: scale(1.05);
     }
 
-    /* ─── Background Blobs ─── */
-    .bg-blob {
-      position: absolute;
+    .orb {
+      position: fixed;
       border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.18;
+      filter: blur(80px);
       pointer-events: none;
-      z-index: 0;
+      z-index: -1;
+      opacity: 0.32;
+      animation: floatOrb 18s ease-in-out infinite alternate;
     }
-    .blob-1 { width: 600px; height: 600px; background: var(--primary); top: -180px; right: -120px; }
-    .blob-2 { width: 400px; height: 400px; background: var(--accent); bottom: -100px; left: -80px; }
-    .blob-3 { width: 300px; height: 300px; background: var(--accent2); top: 40%; left: 30%; }
+    .orb-1 { width: 460px; height: 460px; background: #7c3aed; top: -120px; left: -100px; }
+    .orb-2 { width: 420px; height: 420px; background: #06b6d4; bottom: -120px; right: -80px; animation-delay: -6s; }
+    .orb-3 { width: 320px; height: 320px; background: #10b981; top: 45%; left: 55%; opacity: 0.18; animation-delay: -12s; }
 
-    /* ─── NAV ─── */
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -25px) scale(1.06); }
+      100% { transform: translate(-20px, 30px) scale(0.96); }
+    }
+
+    /* ─── Glass Utility ─── */
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* ─── Navigation ─── */
     .nav {
-      position: fixed; top: 0; left: 0; right: 0;
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1160px, calc(100% - 32px));
       z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 60px;
-      background: rgba(10,10,15,0.75);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-logo {
-      display: flex; align-items: center; gap: 12px;
-      text-decoration: none;
-    }
-    .nav-logo-icon {
-      width: 40px; height: 40px;
-      background: var(--grad1);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px;
-      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
-    }
-    .nav-logo-text {
-      font-size: 22px; font-weight: 800;
-      background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .nav-links { display: flex; gap: 32px; list-style: none; }
-    .nav-links a {
-      color: var(--text-muted); text-decoration: none;
-      font-size: 14px; font-weight: 500;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--white); }
-    .nav-cta {
-      background: var(--grad1);
-      color: var(--white) !important;
-      padding: 10px 24px;
-      border-radius: 8px;
-      font-weight: 600 !important;
-      font-size: 14px !important;
-      box-shadow: 0 4px 16px rgba(124,58,237,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-radius: 18px;
+      background: rgba(12, 16, 34, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
     }
 
-    /* ─── HERO ─── */
-    #hero {
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center;
-      padding: 160px 40px 100px;
-      position: relative;
-    }
-    .hero-eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(124,58,237,0.12);
-      border: 1px solid rgba(124,58,237,0.3);
-      color: var(--primary-light);
-      font-size: 13px; font-weight: 600;
-      padding: 6px 18px; border-radius: 999px;
-      margin-bottom: 28px;
-      letter-spacing: 0.08em; text-transform: uppercase;
-    }
-    .hero-eyebrow-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: var(--primary-light);
-      animation: pulse-dot 2s ease-in-out infinite;
-    }
-    @keyframes pulse-dot {
-      0%,100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.7); }
-    }
-    .hero-title {
-      font-size: clamp(44px, 7vw, 88px);
-      font-weight: 900;
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-      margin-bottom: 24px;
-    }
-    .hero-title span {
-      background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero-subtitle {
-      font-size: clamp(16px, 2vw, 20px);
-      color: var(--text-muted);
-      max-width: 640px;
-      margin-bottom: 48px;
-      font-weight: 400;
-    }
-    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-    .btn-primary {
-      background: var(--grad1);
-      color: var(--white);
-      padding: 16px 36px;
-      border-radius: 12px;
-      font-size: 16px; font-weight: 700;
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       text-decoration: none;
-      box-shadow: 0 8px 32px rgba(124,58,237,0.4);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,58,237,0.5); }
-    .btn-outline {
-      background: transparent;
       color: var(--text);
-      padding: 16px 36px;
-      border-radius: 12px;
-      font-size: 16px; font-weight: 700;
+    }
+    .nav-brand img {
+      height: 32px;
+      width: auto;
+      object-fit: contain;
+    }
+    .nav-brand-fallback {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
       text-decoration: none;
-      border: 1.5px solid var(--border);
-      transition: border-color 0.2s, color 0.2s;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.2s ease;
     }
-    .btn-outline:hover { border-color: var(--primary-light); color: var(--primary-light); }
+    .nav-links a:hover { color: #fff; }
 
-    /* Stats Row */
-    .hero-stats {
-      display: flex; gap: 48px; flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 72px;
-      padding-top: 48px;
-      border-top: 1px solid var(--border);
-      width: 100%; max-width: 900px;
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-sm {
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: var(--grad-btn);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
     }
-    .hero-stat { text-align: center; }
-    .hero-stat-num {
-      font-size: 40px; font-weight: 900;
-      background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      line-height: 1;
-    }
-    .hero-stat-label { font-size: 13px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+    .btn-sm:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(124, 58, 237, 0.5); }
 
-    /* ─── Section Shared ─── */
-    section { padding: 100px 40px; position: relative; }
-    .section-inner { max-width: 1200px; margin: 0 auto; }
-    .section-eyebrow {
-      display: inline-block;
-      font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--primary-light);
-      margin-bottom: 16px;
+    /* ─── Minimalist 4-Page Layout ─── */
+    .page-section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 110px 24px 72px;
     }
-    .section-title {
-      font-size: clamp(32px, 4vw, 52px);
-      font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+    .page-section:first-of-type { padding-top: 132px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary-soft);
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.28);
       margin-bottom: 20px;
     }
-    .section-title span {
-      background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    .eyebrow .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 2s infinite;
     }
-    .section-desc {
-      font-size: 17px; color: var(--text-muted); max-width: 580px; line-height: 1.7;
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.5; }
     }
 
-    /* ─── FEATURES BENTO ─── */
-    #features { background: var(--dark2); }
-    .bento-grid {
+    .classic-serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-grid {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-      margin-top: 60px;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 44px;
+      align-items: center;
     }
-    .bento-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 32px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .bento-card:hover { transform: translateY(-4px); border-color: rgba(124,58,237,0.5); }
-    .bento-card::before {
-      content: '';
-      position: absolute; top: 0; left: 0; right: 0;
-      height: 2px;
-      background: var(--grad1);
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    .bento-card:hover::before { opacity: 1; }
-    .bento-card.span-8 { grid-column: span 8; }
-    .bento-card.span-4 { grid-column: span 4; }
-    .bento-card.span-6 { grid-column: span 6; }
-    .bento-card.span-3 { grid-column: span 3; }
-    .bento-card.span-12 { grid-column: span 12; }
 
-    .card-icon {
-      width: 56px; height: 56px;
+    .hero-title {
+      font-size: clamp(38px, 4.8vw, 62px);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    .hero-sub {
+      font-size: 16.5px;
+      color: var(--muted);
+      max-width: 500px;
+      margin-bottom: 32px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 700; font-size: 14.5px;
+      color: #fff; text-decoration: none;
+      background: var(--grad-btn);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.38);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(124, 58, 237, 0.55); }
+
+    .btn-glass {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 600; font-size: 14.5px;
+      color: var(--text); text-decoration: none;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-glass:hover { border-color: rgba(255,255,255,0.28); background: rgba(255,255,255,0.09); }
+
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .kpi-pill {
+      padding: 14px 16px;
       border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px;
-      margin-bottom: 20px;
-      flex-shrink: 0;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.09);
     }
-    .icon-purple { background: rgba(124,58,237,0.15); }
-    .icon-cyan { background: rgba(6,182,212,0.15); }
-    .icon-green { background: rgba(16,185,129,0.15); }
-    .icon-amber { background: rgba(245,158,11,0.15); }
-    .icon-red { background: rgba(239,68,68,0.15); }
-    .icon-blue { background: rgba(59,130,246,0.15); }
-
-    .card-title { font-size: 19px; font-weight: 700; margin-bottom: 10px; }
-    .card-desc { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
-
-    /* Tags inside bento card */
-    .card-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .card-tag {
-      font-size: 11px; font-weight: 600; padding: 4px 10px;
-      border-radius: 999px; background: rgba(124,58,237,0.12); color: var(--primary-light);
-      border: 1px solid rgba(124,58,237,0.2);
+    .kpi-val {
+      font-size: 22px; font-weight: 800;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .card-tag.cyan { background: rgba(6,182,212,0.12); color: #22d3ee; border-color: rgba(6,182,212,0.2); }
-    .card-tag.green { background: rgba(16,185,129,0.12); color: #34d399; border-color: rgba(16,185,129,0.2); }
-    .card-tag.amber { background: rgba(245,158,11,0.12); color: #fbbf24; border-color: rgba(245,158,11,0.2); }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    /* Highlight card gradient */
-    .bento-highlight {
-      background: linear-gradient(135deg, rgba(124,58,237,0.2) 0%, rgba(6,182,212,0.1) 100%);
-      border-color: rgba(124,58,237,0.35);
-    }
-
-    /* Metric inside card */
-    .card-metric {
-      font-size: 48px; font-weight: 900;
-      background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      line-height: 1; margin-bottom: 6px;
-    }
-    .card-metric-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
-
-    /* Inline items list */
-    .card-list { list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .card-list li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-muted); }
-    .card-list li::before {
-      content: '';
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--grad1); flex-shrink: 0;
-    }
-
-    /* ─── PRODUCTS ─── */
-    #products { background: var(--dark); }
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      margin-top: 60px;
-    }
-    .product-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 36px 32px;
-      position: relative;
+    /* ─── Screen Mockup 1: Live eCollect Web Portal ─── */
+    .screen-frame {
+      border-radius: 22px;
       overflow: hidden;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-    .product-card:hover { transform: translateY(-6px); }
-    .product-card-accent {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      height: 3px;
-    }
-    .acc-purple { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
-    .acc-cyan { background: linear-gradient(90deg, #0891b2, #22d3ee); }
-    .acc-green { background: linear-gradient(90deg, #059669, #34d399); }
-    .acc-amber { background: linear-gradient(90deg, #d97706, #fbbf24); }
-
-    .product-emoji { font-size: 36px; margin-bottom: 16px; display: block; }
-    .product-name { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
-    .product-desc { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
-    .product-features { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
-    .product-feature {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; color: var(--text-muted);
-    }
-    .product-feature-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-
-    /* ─── HOW IT WORKS ─── */
-    #how { background: var(--dark2); }
-    .steps-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 0;
-      margin-top: 60px;
       position: relative;
+      animation: gentleFloat 7s ease-in-out infinite;
     }
-    .steps-row::before {
-      content: '';
-      position: absolute;
-      top: 36px; left: 10%; right: 10%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
-      z-index: 0;
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
     }
-    .step { text-align: center; padding: 0 24px; position: relative; z-index: 1; }
-    .step-num {
-      width: 72px; height: 72px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 22px; font-weight: 900;
-      background: var(--grad1);
-      color: var(--white);
-      margin-bottom: 24px;
-      box-shadow: 0 0 32px rgba(124,58,237,0.3);
-    }
-    .step-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-    .step-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
 
-    /* ─── ROLES ─── */
-    #roles { background: var(--dark); }
-    .roles-grid {
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: rgba(9, 12, 24, 0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 9px; height: 9px; border-radius: 50%; }
+    .dots span:nth-child(1) { background: #ef4444; }
+    .dots span:nth-child(2) { background: #f59e0b; }
+    .dots span:nth-child(3) { background: #10b981; }
+    .url-bar {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.05);
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .live-chip {
+      font-size: 10px; font-weight: 700;
+      color: var(--emerald);
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.28);
+      padding: 3px 8px; border-radius: 999px;
+    }
+
+    .app-shell {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-      margin-top: 60px;
+      grid-template-columns: 145px 1fr;
+      background: linear-gradient(160deg, rgba(14, 18, 36, 0.92), rgba(9, 12, 26, 0.96));
+      min-height: 360px;
     }
-    .role-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 24px;
-      transition: border-color 0.2s, transform 0.2s;
+    .app-sidebar {
+      border-right: 1px solid rgba(255,255,255,0.07);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .role-card:hover { border-color: rgba(124,58,237,0.4); transform: translateY(-3px); }
-    .role-icon { font-size: 32px; margin-bottom: 14px; display: block; }
-    .role-name { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-    .role-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-    .role-access { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
-    .role-access-item {
-      font-size: 12px; color: var(--text-muted);
+    .sb-role {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-soft);
+      margin-bottom: 8px;
+    }
+    .sb-item {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: var(--muted);
       display: flex; align-items: center; gap: 7px;
     }
-    .role-access-item::before {
-      content: '✓';
-      color: var(--accent2);
-      font-weight: 700; font-size: 11px;
+    .sb-item.active {
+      background: linear-gradient(90deg, rgba(124,58,237,0.35), rgba(6,182,212,0.12));
+      color: #fff;
+      font-weight: 600;
+      border: 1px solid rgba(139,92,246,0.35);
     }
 
-    /* ─── TECH ─── */
-    #tech { background: var(--dark2); }
-    .tech-cards {
+    .app-main { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .app-top {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .app-title { font-size: 15px; font-weight: 700; }
+    .app-sub { font-size: 10.5px; color: var(--muted); }
+    .app-btn {
+      font-size: 10.5px; font-weight: 600;
+      padding: 6px 11px; border-radius: 8px;
+      background: var(--grad-btn); color: #fff;
+    }
+
+    .mini-stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-      margin-top: 60px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
-    .tech-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
+    .mini-stat {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
     }
-    .tech-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 12px; }
-    .tech-name { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
-    .tech-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-    .tech-stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .tech-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px; padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text-muted);
+    .mini-stat-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .mini-stat-val { font-size: 15px; font-weight: 800; margin-top: 3px; color: #fff; }
+    .mini-stat-val.accent { color: var(--cyan); }
+    .mini-stat-val.green { color: var(--emerald); }
+
+    .mock-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mock-tab {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mock-tab.active {
+      background: rgba(139,92,246,0.22);
+      border-color: rgba(139,92,246,0.55);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.25);
     }
 
-    /* ─── CTA BANNER ─── */
-    #cta {
-      background: var(--dark);
-      padding: 100px 40px;
+    .mock-table {
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      overflow: hidden;
     }
-    .cta-box {
-      max-width: 1000px; margin: 0 auto;
-      background: linear-gradient(135deg, rgba(124,58,237,0.25) 0%, rgba(6,182,212,0.15) 100%);
-      border: 1px solid rgba(124,58,237,0.35);
+    .mock-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.8fr 0.7fr;
+      padding: 8px 12px;
+      font-size: 10.5px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .mock-row.head {
+      background: rgba(255,255,255,0.04);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      color: var(--dim);
+      font-weight: 700;
+    }
+    .mock-row:last-child { border-bottom: none; }
+    .badge-ok {
+      display: inline-block;
+      padding: 2px 7px; border-radius: 999px;
+      font-size: 9px; font-weight: 700;
+      background: rgba(16,185,129,0.14); color: var(--emerald);
+      border: 1px solid rgba(16,185,129,0.28);
+    }
+
+    /* ─── Section Headings ─── */
+    .sec-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 52px;
+    }
+    .sec-title {
+      font-size: clamp(30px, 3.8vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+    .sec-desc { font-size: 15.5px; color: var(--muted); }
+
+    /* ─── Page 2: Dual Screen Showcase (QR + CBS Flow) ─── */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .dual-screens {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 16px 0;
+    }
+
+    .phone-frame {
+      width: 245px;
       border-radius: 28px;
-      padding: 72px 60px;
+      padding: 14px;
+      background: rgba(13, 17, 34, 0.85);
+      border: 1.5px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(24px);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.2);
+      position: relative;
+      animation: gentleFloat 6s ease-in-out infinite reverse;
+    }
+    .phone-notch {
+      width: 78px; height: 14px;
+      background: #05070e;
+      border-radius: 0 0 10px 10px;
+      margin: -14px auto 12px;
+    }
+    .qr-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+    .qr-scan-line {
+      position: absolute;
+      left: 8px; right: 8px;
+      height: 2.5px;
+      background: linear-gradient(90deg, transparent, #06b6d4, #7c3aed, transparent);
+      box-shadow: 0 0 12px #06b6d4;
+      animation: scanBeam 2.6s ease-in-out infinite;
+    }
+    @keyframes scanBeam {
+      0%, 100% { top: 14px; }
+      50% { top: calc(100% - 16px); }
+    }
+    .qr-svg { width: 100%; height: auto; display: block; }
+
+    .cbs-card-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .glass-mini {
+      padding: 18px 20px;
+      border-radius: 18px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .glass-mini:hover { transform: translateY(-3px); border-color: var(--border-glow); }
+
+    .flow-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; font-weight: 600;
+      padding: 4px 10px; border-radius: 8px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      margin-bottom: 8px;
+    }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .feature-item {
+      padding: 20px 22px;
+      border-radius: 18px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .feature-item:hover { transform: translateX(4px); border-color: var(--border-glow); }
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .feat-title { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+    .feat-desc { font-size: 13.5px; color: var(--muted); }
+
+    /* ─── Page 3: Classic Glass Bento (Products & Roles) ─── */
+    .cards-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .prod-glass {
+      padding: 22px 18px;
+      border-radius: 18px;
+      text-align: left;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .prod-glass:hover { transform: translateY(-5px); border-color: var(--border-glow); }
+    .prod-icon { font-size: 26px; margin-bottom: 12px; display: block; }
+    .prod-name { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+    .prod-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+    .roles-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+    .role-glass {
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      text-align: center;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .role-glass:hover { border-color: rgba(34,211,238,0.4); transform: translateY(-3px); }
+    .role-glass .emoji { font-size: 24px; margin-bottom: 8px; display: block; }
+    .role-glass h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+    .role-glass p { font-size: 11.5px; color: var(--muted); }
+
+    /* ─── Page 4: Executive CTA & Footer ─── */
+    .cta-glass {
+      padding: 58px 44px;
+      border-radius: 28px;
       text-align: center;
       position: relative;
       overflow: hidden;
     }
-    .cta-box::before {
+    .cta-glass::before {
       content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.3) 0%, transparent 70%);
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.28), transparent 65%);
       pointer-events: none;
     }
     .cta-title {
-      font-size: clamp(32px, 4vw, 56px);
-      font-weight: 900; line-height: 1.1;
-      margin-bottom: 20px; letter-spacing: -0.02em;
+      font-size: clamp(28px, 3.8vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
     }
-    .cta-title span { background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .cta-desc { font-size: 17px; color: var(--text-muted); margin-bottom: 40px; }
-    .cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-    .cta-contact {
-      display: flex; gap: 40px; justify-content: center; flex-wrap: wrap;
-      margin-top: 48px;
-      padding-top: 36px;
-      border-top: 1px solid rgba(255,255,255,0.08);
+    .cta-sub {
+      font-size: 15.5px;
+      color: var(--muted);
+      max-width: 580px;
+      margin: 0 auto 30px;
     }
-    .cta-contact-item {
-      display: flex; align-items: center; gap: 10px;
-      color: var(--text-muted); font-size: 14px;
-    }
-    .cta-contact-icon {
-      width: 36px; height: 36px;
-      border-radius: 9px;
-      background: rgba(124,58,237,0.15);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px;
+    .trust-row {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-top: 34px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 13px;
+      color: var(--muted);
     }
 
-    /* ─── FOOTER ─── */
     footer {
-      background: var(--dark2);
-      border-top: 1px solid var(--border);
-      padding: 48px 60px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 24px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--dim);
     }
-    .footer-logo-text {
-      font-size: 20px; font-weight: 800;
-      background: var(--grad1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .footer-tagline { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
-    .footer-links { display: flex; gap: 24px; list-style: none; }
-    .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 13px; }
-    .footer-links a:hover { color: var(--white); }
-    .footer-copy { font-size: 12px; color: var(--text-dim); }
 
-    /* ─── Print Button ─── */
-    .print-btn {
-      position: fixed; bottom: 32px; right: 32px;
-      background: var(--grad1);
-      color: var(--white);
-      border: none; cursor: pointer;
-      padding: 14px 24px;
-      border-radius: 12px;
-      font-size: 14px; font-weight: 700;
+    /* ─── Scroll Reveal Animation ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .print-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 99;
+      padding: 12px 20px;
+      border-radius: 14px;
       font-family: inherit;
-      box-shadow: 0 8px 32px rgba(124,58,237,0.5);
-      display: flex; align-items: center; gap: 8px;
-      z-index: 999;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--grad-btn);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
       transition: transform 0.2s;
     }
-    .print-btn:hover { transform: translateY(-2px); }
+    .print-fab:hover { transform: translateY(-2px); }
 
-    /* ─── Responsive ─── */
-    @media (max-width: 1024px) {
-      .bento-card.span-8 { grid-column: span 12; }
-      .bento-card.span-4 { grid-column: span 12; }
-      .bento-card.span-6 { grid-column: span 12; }
-      .bento-card.span-3 { grid-column: span 6; }
-      .steps-row::before { display: none; }
-      .nav { padding: 16px 24px; }
-      .nav-links { display: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #070913 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-section { page-break-after: always; padding-top: 40px !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
     }
-    @media (max-width: 640px) {
-      section { padding: 72px 20px; }
-      .cta-box { padding: 48px 24px; }
-      footer { padding: 32px 20px; flex-direction: column; align-items: flex-start; }
-      .hero-stats { gap: 28px; }
-      .bento-card.span-3 { grid-column: span 12; }
+
+    @media (max-width: 980px) {
+      .hero-grid, .showcase-grid { grid-template-columns: 1fr; }
+      .cards-5, .roles-strip { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+      .dual-screens { flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .cards-5, .roles-strip, .mini-stats, .hero-kpis { grid-template-columns: 1fr; }
+      .app-shell { grid-template-columns: 1fr; }
+      .app-sidebar { display: none; }
     }
   </style>
 </head>
 <body>
 
-<!-- ─── NAV ─── -->
-<nav class="nav no-print">
-  <a href="#hero" class="nav-logo">
-    <div class="nav-logo-icon">💎</div>
-    <span class="nav-logo-text">eCollect</span>
-  </a>
-  <ul class="nav-links">
-    <li><a href="#features">Features</a></li>
-    <li><a href="#products">Products</a></li>
-    <li><a href="#how">How it Works</a></li>
-    <li><a href="#roles">Roles</a></li>
-    <li><a href="#tech">Technology</a></li>
-    <li><a href="#cta" class="nav-cta">Get Started</a></li>
-  </ul>
-</nav>
+  <div class="ambient-photo"></div>
+  <div class="ambient-canvas"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
 
-<!-- ─── PAGE 1 — HERO ─── -->
-<section id="hero" class="page">
-  <div class="bg-blob blob-1"></div>
-  <div class="bg-blob blob-2"></div>
-  <div class="bg-blob blob-3"></div>
-
-  <div class="hero-eyebrow">
-    <span class="hero-eyebrow-dot"></span>
-    Smart Payment Solutions Platform
-  </div>
-
-  <h1 class="hero-title">
-    One Platform.<br/>
-    <span>Every Collection.</span>
-  </h1>
-
-  <p class="hero-subtitle">
-    eCollect is an enterprise-grade, multi-role payment collection and CBS integration platform built for financial institutions, NBFCs, and cooperative banks.
-  </p>
-
-  <div class="hero-actions">
-    <a href="#features" class="btn-primary">Explore Features →</a>
-    <a href="#cta" class="btn-outline">Contact Sales</a>
-  </div>
-
-  <div class="hero-stats">
-    <div class="hero-stat">
-      <div class="hero-stat-num">5+</div>
-      <div class="hero-stat-label">Collection Types</div>
+  <!-- ─── Floating Glass Nav ─── -->
+  <nav class="nav no-print">
+    <a href="#page-1" class="nav-brand">
+      <img src="./ecollect-logo-dark-clean.png" alt="eCollect" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+      <span class="nav-brand-fallback" style="display:none;">eCollect</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#page-1">Overview</a></li>
+      <li><a href="#page-2">Live Screens</a></li>
+      <li><a href="#page-3">Products &amp; Roles</a></li>
+      <li><a href="#page-4">Connect</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="https://e.collect.org.in" class="btn-sm">Launch Portal →</a>
     </div>
-    <div class="hero-stat">
-      <div class="hero-stat-num">6</div>
-      <div class="hero-stat-label">Role-Based Portals</div>
-    </div>
-    <div class="hero-stat">
-      <div class="hero-stat-num">CBS</div>
-      <div class="hero-stat-label">Real-Time Integration</div>
-    </div>
-    <div class="hero-stat">
-      <div class="hero-stat-num">UPI</div>
-      <div class="hero-stat-label">QR + Payment Links</div>
-    </div>
-    <div class="hero-stat">
-      <div class="hero-stat-num">24/7</div>
-      <div class="hero-stat-label">Live Monitoring</div>
-    </div>
-  </div>
-</section>
+  </nav>
 
-<!-- ─── PAGE 2 — FEATURES (BENTO) ─── -->
-<section id="features" class="page">
-  <div class="section-inner">
-    <div class="section-eyebrow">Platform Features</div>
-    <h2 class="section-title">Everything your institution <span>needs</span></h2>
-    <p class="section-desc">A single, unified platform handling collections, payments, settlements, and CBS integration end-to-end.</p>
-
-    <div class="bento-grid">
-
-      <!-- Large Hero Card -->
-      <div class="bento-card span-8 bento-highlight">
-        <div class="card-icon icon-purple">🏦</div>
-        <div class="card-title">Multi-Product Collection Ledger</div>
-        <div class="card-desc">
-          Manage RD (Recurring Deposits), Loan EMI collections, Savings / Daily Deposits, Fixed Deposits, and RDCL Recovery — all from one unified treasury ledger with live delinquency tracking, DPD (Days Past Due) calculation, and RBI NPA classification.
+  <!-- ─── PAGE 1: HERO + INTERACTIVE LIVE PORTAL SCREEN ─── -->
+  <section id="page-1" class="page-section">
+    <div class="hero-grid">
+      <div class="reveal visible">
+        <div class="eyebrow"><span class="dot"></span> Smart Payment Solutions</div>
+        <h1 class="hero-title">
+          Classic Banking.<br/>
+          <span class="classic-serif">Effortless</span> Collections.
+        </h1>
+        <p class="hero-sub">
+          A unified collection, dynamic UPI QR, and real-time Core Banking (CBS) platform engineered for cooperative banks, societies, and NBFCs.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#page-2" class="btn-primary">Explore Screens →</a>
+          <a href="#page-4" class="btn-glass">Schedule Demo</a>
         </div>
-        <div class="card-tags">
-          <span class="card-tag">RD Deposits</span>
-          <span class="card-tag">Loan EMI</span>
-          <span class="card-tag">SB / Daily Deposit</span>
-          <span class="card-tag cyan">FD Collection</span>
-          <span class="card-tag green">RDCL Recovery</span>
-          <span class="card-tag amber">NPA Tracking</span>
-        </div>
-      </div>
-
-      <!-- Stat cards -->
-      <div class="bento-card span-4">
-        <div class="card-icon icon-cyan">⚡</div>
-        <div class="card-title">Real-Time CBS Posting</div>
-        <div class="card-desc">Instant Core Banking System integration via secure CBS APIs. Cash and QR collections both post to CBS automatically with retry handling and PENDING_CBS recovery.</div>
-      </div>
-
-      <div class="bento-card span-4">
-        <div style="text-align:center; padding: 10px 0 20px;">
-          <div class="card-metric">UPI</div>
-          <div class="card-metric-label">Dynamic QR Generation</div>
-        </div>
-        <div class="card-desc">Generate per-account dynamic UPI QR codes and payment links. Track real-time payment status with PG webhook + polling fallback.</div>
-      </div>
-
-      <div class="bento-card span-4">
-        <div class="card-icon icon-green">📊</div>
-        <div class="card-title">Live Analytics Dashboard</div>
-        <div class="card-desc">Branch-wise, agent-wise and merchant-wide analytics. Portfolio holdings, delinquency buckets, and collection efficiency at a glance.</div>
-      </div>
-
-      <div class="bento-card span-4">
-        <div class="card-icon icon-amber">🔔</div>
-        <div class="card-title">Automated Reminders</div>
-        <div class="card-desc">WhatsApp (Telinfy), SMS, and Voice (Vi CPaaS OBD) payment reminders — triggered automatically based on due dates and risk levels.</div>
-        <div class="card-tags">
-          <span class="card-tag cyan">WhatsApp</span>
-          <span class="card-tag green">SMS</span>
-          <span class="card-tag amber">Voice Call</span>
-        </div>
-      </div>
-
-      <div class="bento-card span-6">
-        <div class="card-icon icon-blue">🔐</div>
-        <div class="card-title">Role-Based Access Control</div>
-        <div class="card-desc">Software Admin, Merchant, Branch Admin, Agent, and Customer — each with fully isolated permissions, dashboards, and menus. No cross-role data leakage.</div>
-        <ul class="card-list">
-          <li>Merchant-scoped data isolation</li>
-          <li>Agent-to-branch-to-merchant hierarchy</li>
-          <li>OTP-based login with JWT</li>
-          <li>Day Begin / EOD controls</li>
-        </ul>
-      </div>
-
-      <div class="bento-card span-6">
-        <div class="card-icon icon-purple">💳</div>
-        <div class="card-title">Settlements & Commissions</div>
-        <div class="card-desc">Automated settlement reconciliation and agent commission management. Commission buckets, payout history, and settlement reports all in one place.</div>
-        <ul class="card-list">
-          <li>Delinquency bucket scoring</li>
-          <li>Agent-wise commission ledger</li>
-          <li>Branch settlement reports</li>
-          <li>Excel / PDF export</li>
-        </ul>
-      </div>
-
-      <!-- Mini metric cards -->
-      <div class="bento-card span-3" style="text-align:center;">
-        <div class="card-metric" style="font-size:36px;">Day Ops</div>
-        <div class="card-metric-label">Day Begin / EOD Hub</div>
-        <div class="card-desc" style="margin-top:12px; font-size:12px;">Mandatory day-shift gating before collection activities begin</div>
-      </div>
-
-      <div class="bento-card span-3" style="text-align:center;">
-        <div class="card-metric" style="font-size:36px;">Auto</div>
-        <div class="card-metric-label">AutoPay Mandates</div>
-        <div class="card-desc" style="margin-top:12px; font-size:12px;">NACH / UPI AutoPay mandate setup and tracking per account</div>
-      </div>
-
-      <div class="bento-card span-3" style="text-align:center;">
-        <div class="card-metric" style="font-size:36px;">📋</div>
-        <div class="card-metric-label">Audit & Logs</div>
-        <div class="card-desc" style="margin-top:12px; font-size:12px;">Complete audit trail for every transaction and CBS posting</div>
-      </div>
-
-      <div class="bento-card span-3" style="text-align:center;">
-        <div class="card-metric" style="font-size:36px;">📸</div>
-        <div class="card-metric-label">Passport Photos</div>
-        <div class="card-desc" style="margin-top:12px; font-size:12px;">Customer KYC photo capture and secure storage per account</div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ─── PAGE 3 — PRODUCTS ─── -->
-<section id="products" class="page">
-  <div class="section-inner">
-    <div class="section-eyebrow">Collection Products</div>
-    <h2 class="section-title">Every <span>deposit type</span> covered</h2>
-    <p class="section-desc">eCollect handles all major deposit and loan product types as offered by cooperative banks and NBFCs.</p>
-
-    <div class="products-grid">
-
-      <div class="product-card">
-        <span class="product-emoji">🏦</span>
-        <div class="product-name">RD — Recurring Deposit</div>
-        <div class="product-desc">Monthly instalment collection for Recurring Deposit accounts with auto CBS posting and DPD tracking.</div>
-        <div class="product-features">
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#7c3aed;"></div>
-            Live CBS balance posting
+        <div class="hero-kpis">
+          <div class="kpi-pill">
+            <div class="kpi-val">5+</div>
+            <div class="kpi-lbl">Deposit &amp; Loan Lines</div>
           </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#7c3aed;"></div>
-            SMA-0 / SMA-1 / NPA flags
+          <div class="kpi-pill">
+            <div class="kpi-val">Real-Time</div>
+            <div class="kpi-lbl">UPI QR &amp; CBS Sync</div>
           </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#7c3aed;"></div>
-            Instalment due reminders
+          <div class="kpi-pill">
+            <div class="kpi-val">5 Roles</div>
+            <div class="kpi-lbl">Isolated Portals</div>
           </div>
         </div>
-        <div class="product-card-accent acc-purple"></div>
       </div>
 
-      <div class="product-card">
-        <span class="product-emoji">💳</span>
-        <div class="product-name">Loan EMI Collection</div>
-        <div class="product-desc">Priority portfolio loan EMI collection with DPD-based delinquency scoring, NPA classification, and recovery tracking.</div>
-        <div class="product-features">
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#0891b2;"></div>
-            RBI NPA prudential norms
+      <!-- Interactive Screen Mockup -->
+      <div class="screen-frame glass-panel reveal visible">
+        <div class="browser-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-bar">https://e.collect.org.in/accounts</div>
+          <div class="live-chip">● CBS LIVE</div>
+        </div>
+        <div class="app-shell">
+          <div class="app-sidebar">
+            <div class="sb-role">🏢 Branch Admin</div>
+            <div class="sb-item">📊 Dashboard</div>
+            <div class="sb-item">👥 Agents</div>
+            <div class="sb-item active">🏦 Accounts</div>
+            <div class="sb-item">🧾 History</div>
+            <div class="sb-item">📈 Reports</div>
           </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#0891b2;"></div>
-            Real-time PG verification
+          <div class="app-main">
+            <div class="app-top">
+              <div>
+                <div class="app-title">Bank &amp; Collection Accounts</div>
+                <div class="app-sub">Treasury &amp; Multi-Product CBS Clearing Ledger</div>
+              </div>
+              <div class="app-btn">+ Collect</div>
+            </div>
+
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <div class="mini-stat-lbl">Accounts</div>
+                <div class="mini-stat-val">493</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-lbl">RD Live</div>
+                <div class="mini-stat-val accent">18</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-lbl">Loans</div>
+                <div class="mini-stat-val">439</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-lbl">SB / Daily</div>
+                <div class="mini-stat-val green">Active</div>
+              </div>
+            </div>
+
+            <div class="mock-tabs" id="mockTabs">
+              <button type="button" class="mock-tab active" data-tab="SB">💰 SB / Daily Deposit</button>
+              <button type="button" class="mock-tab" data-tab="RD">🏦 RD</button>
+              <button type="button" class="mock-tab" data-tab="LOAN">💳 Loan EMI</button>
+              <button type="button" class="mock-tab" data-tab="FD">📈 FD</button>
+              <button type="button" class="mock-tab" data-tab="RDCL">🪙 RDCL</button>
+            </div>
+
+            <div class="mock-table" id="mockTable">
+              <div class="mock-row head">
+                <span>Customer / A/C</span><span>Product</span><span>Amount</span><span>Status</span>
+              </div>
+              <div class="mock-row">
+                <span><strong>Arun Menon</strong> · SB-1042</span><span>Daily Deposit</span><span>₹1,500</span><span><span class="badge-ok">CBS Posted</span></span>
+              </div>
+              <div class="mock-row">
+                <span><strong>Lakshmi Nair</strong> · SB-1089</span><span>Savings</span><span>₹2,000</span><span><span class="badge-ok">UPI QR Paid</span></span>
+              </div>
+              <div class="mock-row">
+                <span><strong>Thomas V</strong> · SB-1124</span><span>Daily Deposit</span><span>₹500</span><span><span class="badge-ok">Cash Synced</span></span>
+              </div>
+            </div>
           </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#0891b2;"></div>
-            Waiver & settlement support
-          </div>
-        </div>
-        <div class="product-card-accent acc-cyan"></div>
-      </div>
-
-      <div class="product-card">
-        <span class="product-emoji">💰</span>
-        <div class="product-name">SB / Daily Deposit</div>
-        <div class="product-desc">Savings and Daily/Pigmy deposit collection with dynamic UPI QR and cash modes — both posting to CBS in real time.</div>
-        <div class="product-features">
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#059669;"></div>
-            Dynamic UPI QR per account
-          </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#059669;"></div>
-            Cash collection with receipt
-          </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#059669;"></div>
-            CBS auto-posting on success
-          </div>
-        </div>
-        <div class="product-card-accent acc-green"></div>
-      </div>
-
-      <div class="product-card">
-        <span class="product-emoji">📈</span>
-        <div class="product-name">FD — Fixed Deposit</div>
-        <div class="product-desc">Fixed Deposit account collection management with maturity tracking and renewal alerts.</div>
-        <div class="product-features">
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#d97706;"></div>
-            Maturity date alerts
-          </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#d97706;"></div>
-            Interest payout tracking
-          </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#d97706;"></div>
-            Renewal workflow
-          </div>
-        </div>
-        <div class="product-card-accent acc-amber"></div>
-      </div>
-
-      <div class="product-card">
-        <span class="product-emoji">🪙</span>
-        <div class="product-name">RDCL Recovery</div>
-        <div class="product-desc">Closed Loan Recovery collection for accounts in RDCL status with priority follow-up and agent assignment.</div>
-        <div class="product-features">
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#7c3aed;"></div>
-            Closed-loan recovery queue
-          </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#7c3aed;"></div>
-            Agent-wise assignment
-          </div>
-          <div class="product-feature">
-            <div class="product-feature-dot" style="background:#7c3aed;"></div>
-            Partial payment support
-          </div>
-        </div>
-        <div class="product-card-accent acc-purple"></div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ─── PAGE 4 — HOW IT WORKS ─── -->
-<section id="how" class="page">
-  <div class="section-inner">
-    <div class="section-eyebrow">Process Flow</div>
-    <h2 class="section-title">How <span>eCollect</span> works</h2>
-    <p class="section-desc">A streamlined, four-step process from account loading to CBS confirmation.</p>
-
-    <div class="steps-row">
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-title">Load Accounts</div>
-        <div class="step-desc">Branch Admin or Agent loads customer accounts from CBS via secure API. Accounts are displayed with due amounts and DPD status.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-title">Select & Collect</div>
-        <div class="step-desc">Agent selects the account, enters amount, and chooses Cash or QR (UPI) payment mode. Dynamic QR is generated instantly for the customer.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-title">Payment Confirmed</div>
-        <div class="step-desc">Customer scans QR and pays. eCollect verifies payment status via Payment Gateway webhook or real-time polling — no delays.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div class="step-title">CBS Updated</div>
-        <div class="step-desc">On confirmation, the deposit is instantly posted to Core Banking. Transaction receipt is generated and sent via WhatsApp/SMS.</div>
-      </div>
-    </div>
-
-    <!-- Secondary flow for reminders -->
-    <div style="margin-top: 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
-      <div class="bento-card">
-        <div class="card-icon icon-purple">📅</div>
-        <div class="card-title">Day Begin Control</div>
-        <div class="card-desc">Agents must trigger Day Begin before starting collections. EOD auto-closes the shift and generates summary reports.</div>
-      </div>
-      <div class="bento-card">
-        <div class="card-icon icon-cyan">🔄</div>
-        <div class="card-title">Retry & Recovery</div>
-        <div class="card-desc">Transactions stuck in PENDING_CBS are automatically retried on status check. No collection is left unposted.</div>
-      </div>
-      <div class="bento-card">
-        <div class="card-icon icon-green">📲</div>
-        <div class="card-title">Instant Receipts</div>
-        <div class="card-desc">Digital receipts sent via WhatsApp and SMS upon successful CBS posting. Full audit trail maintained for compliance.</div>
-      </div>
-      <div class="bento-card">
-        <div class="card-icon icon-amber">📊</div>
-        <div class="card-title">Live Settlement</div>
-        <div class="card-desc">Collected amounts are queued for settlement. Branch admins and merchants track settlement status in real time.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ─── PAGE 5 — ROLES ─── -->
-<section id="roles" class="page">
-  <div class="section-inner">
-    <div class="section-eyebrow">User Roles</div>
-    <h2 class="section-title">Built for <span>every stakeholder</span></h2>
-    <p class="section-desc">Six role-based portals with fully isolated access, tailored dashboards, and granular permissions.</p>
-
-    <div class="roles-grid">
-      <div class="role-card">
-        <span class="role-icon">👑</span>
-        <div class="role-name">Software Admin</div>
-        <div class="role-desc">Platform-level oversight across all merchants, branches, and agents.</div>
-        <div class="role-access">
-          <div class="role-access-item">Merchant management</div>
-          <div class="role-access-item">Platform analytics</div>
-          <div class="role-access-item">Audit logs</div>
-          <div class="role-access-item">System configuration</div>
-        </div>
-      </div>
-
-      <div class="role-card">
-        <span class="role-icon">🏪</span>
-        <div class="role-name">Merchant</div>
-        <div class="role-desc">Institution-level admin managing branches, agents, and their portfolio.</div>
-        <div class="role-access">
-          <div class="role-access-item">Branch & agent creation</div>
-          <div class="role-access-item">CBS API configuration</div>
-          <div class="role-access-item">Settlement management</div>
-          <div class="role-access-item">Merchant-wide reports</div>
-        </div>
-      </div>
-
-      <div class="role-card">
-        <span class="role-icon">🏢</span>
-        <div class="role-name">Branch Admin</div>
-        <div class="role-desc">Branch-level oversight of agents and all accounts within the branch.</div>
-        <div class="role-access">
-          <div class="role-access-item">Agent oversight</div>
-          <div class="role-access-item">Account ledger view</div>
-          <div class="role-access-item">Branch collection reports</div>
-          <div class="role-access-item">Day ops management</div>
-        </div>
-      </div>
-
-      <div class="role-card">
-        <span class="role-icon">👤</span>
-        <div class="role-name">Agent</div>
-        <div class="role-desc">Field collection agent handling door-to-door payment collection from customers.</div>
-        <div class="role-access">
-          <div class="role-access-item">Cash & QR collection</div>
-          <div class="role-access-item">Customer due list</div>
-          <div class="role-access-item">Commission tracking</div>
-          <div class="role-access-item">Payment link generation</div>
-        </div>
-      </div>
-
-      <div class="role-card">
-        <span class="role-icon">👥</span>
-        <div class="role-name">Customer</div>
-        <div class="role-desc">End-user portal for self-service payment and account view.</div>
-        <div class="role-access">
-          <div class="role-access-item">Make payment via QR/link</div>
-          <div class="role-access-item">Payment history</div>
-          <div class="role-access-item">Download receipts</div>
-          <div class="role-access-item">Profile management</div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ─── PAGE 6 — TECHNOLOGY ─── -->
-<section id="tech" class="page">
-  <div class="section-inner">
-    <div class="section-eyebrow">Technology Stack</div>
-    <h2 class="section-title">Enterprise-grade <span>architecture</span></h2>
-    <p class="section-desc">Built on modern, proven technologies designed for high availability, security, and scale.</p>
-
-    <div class="tech-cards">
-      <div class="tech-card">
-        <div class="tech-label">Frontend</div>
-        <div class="tech-name">React 18 SPA</div>
-        <div class="tech-desc">Single-page application with role-based routing, real-time state management, and mobile-optimised responsive UI.</div>
-        <div class="tech-stack">
-          <span class="tech-pill">React 18</span>
-          <span class="tech-pill">React Router</span>
-          <span class="tech-pill">Context API</span>
-          <span class="tech-pill">QRCode.react</span>
-          <span class="tech-pill">XLSX Export</span>
-          <span class="tech-pill">SweetAlert2</span>
-        </div>
-      </div>
-
-      <div class="tech-card">
-        <div class="tech-label">Backend</div>
-        <div class="tech-name">.NET 8 API</div>
-        <div class="tech-desc">ASP.NET Core 8 REST API with Entity Framework Core, JWT authentication, and async CBS / PG integration services.</div>
-        <div class="tech-stack">
-          <span class="tech-pill">ASP.NET Core 8</span>
-          <span class="tech-pill">EF Core</span>
-          <span class="tech-pill">JWT Auth</span>
-          <span class="tech-pill">SQL Server</span>
-          <span class="tech-pill">HttpClient</span>
-        </div>
-      </div>
-
-      <div class="tech-card">
-        <div class="tech-label">Payments</div>
-        <div class="tech-name">UPI / PG</div>
-        <div class="tech-desc">Dynamic UPI QR generation, Payment Gateway (PG) webhook handling, and real-time order status polling with PENDING_CBS auto-retry.</div>
-        <div class="tech-stack">
-          <span class="tech-pill">Dynamic UPI QR</span>
-          <span class="tech-pill">Payment Gateway</span>
-          <span class="tech-pill">Webhook</span>
-          <span class="tech-pill">Order Status API</span>
-        </div>
-      </div>
-
-      <div class="tech-card">
-        <div class="tech-label">Integrations</div>
-        <div class="tech-name">CBS + Comms</div>
-        <div class="tech-desc">Core Banking System integration via secure HTTP APIs. WhatsApp, SMS, and Voice call integrations for automated customer communication.</div>
-        <div class="tech-stack">
-          <span class="tech-pill">CBS HTTP API</span>
-          <span class="tech-pill">Telinfy WhatsApp</span>
-          <span class="tech-pill">Vi CPaaS Voice</span>
-          <span class="tech-pill">OTP SMS</span>
-        </div>
-      </div>
-
-      <div class="tech-card">
-        <div class="tech-label">Deployment</div>
-        <div class="tech-name">Cloud-Native</div>
-        <div class="tech-desc">Frontend deployed on Vercel CDN with global edge delivery. Backend on scalable cloud infrastructure. CI/CD via GitHub.</div>
-        <div class="tech-stack">
-          <span class="tech-pill">Vercel CDN</span>
-          <span class="tech-pill">GitHub CI/CD</span>
-          <span class="tech-pill">IIS / Cloud API</span>
-          <span class="tech-pill">HTTPS / TLS</span>
-        </div>
-      </div>
-
-      <div class="tech-card">
-        <div class="tech-label">Security</div>
-        <div class="tech-name">Zero-Trust Auth</div>
-        <div class="tech-desc">JWT-based authentication, role-scoped API endpoints, merchant-isolated data, and OTP verification for all logins.</div>
-        <div class="tech-stack">
-          <span class="tech-pill">JWT Bearer</span>
-          <span class="tech-pill">OTP Login</span>
-          <span class="tech-pill">RBAC Policies</span>
-          <span class="tech-pill">HTTPS Only</span>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ─── PAGE 7 — CTA ─── -->
-<section id="cta" class="page">
-  <div class="cta-box">
-    <div class="bg-blob" style="width:300px;height:300px;background:#7c3aed;top:-80px;right:-60px;opacity:0.15;position:absolute;border-radius:50%;filter:blur(80px);"></div>
-
-    <h2 class="cta-title">
-      Ready to transform your<br/>
-      <span>collection operations?</span>
-    </h2>
-    <p class="cta-desc">Join financial institutions already using eCollect to streamline RD, Loan, SB, and FD collections with real-time CBS integration.</p>
-
-    <div class="cta-buttons">
-      <a href="https://e.collect.org.in" class="btn-primary">🚀 Launch eCollect</a>
-      <a href="mailto:info@finwin.in" class="btn-outline">📧 Request Demo</a>
+  <!-- ─── PAGE 2: MOBILE QR SCREEN + REAL-TIME CBS FLOW ─── -->
+  <section id="page-2" class="page-section">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><span class="dot"></span> Screen Showcase</div>
+      <h2 class="sec-title">Cash &amp; Dynamic QR.<br/><span class="classic-serif">Instant</span> CBS Posting.</h2>
+      <p class="sec-desc">Every field collection — whether Cash or UPI QR — posts directly to your Core Banking System with automated recovery and instant customer receipts.</p>
     </div>
 
-    <div class="cta-contact">
-      <div class="cta-contact-item">
-        <div class="cta-contact-icon">🌐</div>
-        <span>e.collect.org.in</span>
+    <div class="showcase-grid">
+      <div class="dual-screens reveal">
+        <!-- Mobile QR Screen -->
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted);">
+            <span>Dynamic UPI QR</span>
+            <span class="badge-ok">LIVE</span>
+          </div>
+          <div style="margin-top:8px; font-size:13px; font-weight:700;">SB / Daily Deposit</div>
+          <div style="font-size:22px; font-weight:800; color:var(--cyan);">₹ 1,500.00</div>
+
+          <div class="qr-box">
+            <div class="qr-scan-line"></div>
+            <svg class="qr-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="120" height="120" fill="#fff"/>
+              <rect x="10" y="10" width="30" height="30" rx="4" stroke="#0f172a" stroke-width="6"/>
+              <rect x="20" y="20" width="10" height="10" fill="#7c3aed"/>
+              <rect x="80" y="10" width="30" height="30" rx="4" stroke="#0f172a" stroke-width="6"/>
+              <rect x="90" y="20" width="10" height="10" fill="#0891b2"/>
+              <rect x="10" y="80" width="30" height="30" rx="4" stroke="#0f172a" stroke-width="6"/>
+              <rect x="20" y="90" width="10" height="10" fill="#0f172a"/>
+              <rect x="48" y="12" width="8" height="8" fill="#0f172a"/><rect x="60" y="12" width="12" height="8" fill="#0f172a"/>
+              <rect x="48" y="26" width="12" height="8" fill="#7c3aed"/><rect x="64" y="28" width="8" height="12" fill="#0f172a"/>
+              <rect x="12" y="48" width="12" height="8" fill="#0f172a"/><rect x="30" y="50" width="14" height="10" fill="#0891b2"/>
+              <rect x="52" y="48" width="16" height="16" rx="3" fill="#0f172a"/>
+              <rect x="76" y="48" width="12" height="8" fill="#0f172a"/><rect x="96" y="50" width="12" height="12" fill="#7c3aed"/>
+              <rect x="48" y="72" width="10" height="12" fill="#0f172a"/><rect x="64" y="74" width="14" height="8" fill="#0891b2"/>
+              <rect x="84" y="72" width="10" height="14" fill="#0f172a"/><rect x="98" y="80" width="10" height="10" fill="#0f172a"/>
+              <rect x="48" y="92" width="18" height="8" fill="#0f172a"/><rect x="74" y="96" width="14" height="12" fill="#7c3aed"/>
+              <rect x="96" y="98" width="12" height="10" fill="#0f172a"/>
+            </svg>
+          </div>
+          <div style="font-size:10.5px; color:var(--muted); text-align:center;">
+            Scan via GPay · PhonePe · Paytm · BHIM
+          </div>
+        </div>
+
+        <!-- Stacked CBS Status Glass Cards -->
+        <div class="cbs-card-stack">
+          <div class="glass-mini glass-panel">
+            <div class="flow-badge">01 · PG WEBHOOK + POLLING</div>
+            <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">Instant Payment Verification</div>
+            <div style="font-size:12.5px; color:var(--muted);">Real-time order status check detects mobile UPI completion in seconds.</div>
+          </div>
+          <div class="glass-mini glass-panel">
+            <div class="flow-badge" style="color:var(--emerald); background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.28);">02 · CBS AUTO-POST</div>
+            <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">Zero Manual Reconciliation</div>
+            <div style="font-size:12.5px; color:var(--muted);">Posts `TRAN_ID` directly into CBS for RD, Loan, SB/Daily Deposit &amp; FD with `PENDING_CBS` retry safety.</div>
+          </div>
+          <div class="glass-mini glass-panel">
+            <div class="flow-badge" style="color:var(--primary-soft); background:rgba(139,92,246,0.14); border-color:rgba(139,92,246,0.3);">03 · WHATSAPP + SMS + VOICE</div>
+            <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">Automated Customer Receipt</div>
+            <div style="font-size:12.5px; color:var(--muted);">Telinfy WhatsApp, SMS receipts, and Vi CPaaS voice reminders built right in.</div>
+          </div>
+        </div>
       </div>
-      <div class="cta-contact-item">
-        <div class="cta-contact-icon">🏦</div>
-        <span>CBS-Ready Platform</span>
-      </div>
-      <div class="cta-contact-item">
-        <div class="cta-contact-icon">🔒</div>
-        <span>Bank-Grade Security</span>
-      </div>
-      <div class="cta-contact-item">
-        <div class="cta-contact-icon">📲</div>
-        <span>Mobile + Web</span>
+
+      <div class="feature-list reveal">
+        <div class="feature-item glass-panel">
+          <div class="feat-icon">🏦</div>
+          <div>
+            <div class="feat-title">Unified Multi-Product Treasury</div>
+            <div class="feat-desc">Manage Recurring Deposits, Loan EMIs, Savings/Daily Deposits, Fixed Deposits, and RDCL recovery from one clean ledger.</div>
+          </div>
+        </div>
+        <div class="feature-item glass-panel">
+          <div class="feat-icon">📊</div>
+          <div>
+            <div class="feat-title">RBI NPA &amp; Delinquency Scoring</div>
+            <div class="feat-desc">Automatic DPD calculation, SMA-0 / SMA-1 / NPA classification, and risk-based collection buckets.</div>
+          </div>
+        </div>
+        <div class="feature-item glass-panel">
+          <div class="feat-icon">🔐</div>
+          <div>
+            <div class="feat-title">Day Begin / EOD &amp; Merchant Isolation</div>
+            <div class="feat-desc">Mandatory Day-Begin shift gating, OTP + JWT login, and strict merchant-scoped data isolation.</div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ─── FOOTER ─── -->
-<footer>
-  <div>
-    <div class="footer-logo-text">eCollect</div>
-    <div class="footer-tagline">Smart Payment Solutions · CBS-Integrated Collection Platform</div>
-  </div>
-  <ul class="footer-links">
-    <li><a href="#features">Features</a></li>
-    <li><a href="#products">Products</a></li>
-    <li><a href="#how">How it Works</a></li>
-    <li><a href="#tech">Technology</a></li>
-    <li><a href="https://e.collect.org.in">Live Platform →</a></li>
-  </ul>
-  <div class="footer-copy">© 2026 eCollect. Powered by FinWin Solutions.</div>
-</footer>
+  <!-- ─── PAGE 3: COLLECTION PRODUCTS & 5 ROLE PORTALS ─── -->
+  <section id="page-3" class="page-section">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><span class="dot"></span> Complete Coverage</div>
+      <h2 class="sec-title">Built for <span class="classic-serif">Every</span> Product &amp; Role</h2>
+      <p class="sec-desc">Five banking products paired with five dedicated, permission-isolated portals.</p>
+    </div>
 
-<!-- ─── Print Button ─── -->
-<button class="print-btn no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+    <div class="cards-5 reveal">
+      <div class="prod-glass glass-panel">
+        <span class="prod-icon">🏦</span>
+        <div class="prod-name">RD Deposits</div>
+        <div class="prod-desc">Instalment collections, due alerts, and instant CBS balance updates.</div>
+      </div>
+      <div class="prod-glass glass-panel">
+        <span class="prod-icon">💳</span>
+        <div class="prod-name">Loan EMI</div>
+        <div class="prod-desc">DPD tracking, NPA buckets, and real-time PG + CBS clearing.</div>
+      </div>
+      <div class="prod-glass glass-panel">
+        <span class="prod-icon">💰</span>
+        <div class="prod-name">SB / Daily</div>
+        <div class="prod-desc">Savings &amp; Pigmy collections via Cash or Dynamic UPI QR.</div>
+      </div>
+      <div class="prod-glass glass-panel">
+        <span class="prod-icon">📈</span>
+        <div class="prod-name">Fixed Deposit</div>
+        <div class="prod-desc">FD collection management, maturity tracking, and renewals.</div>
+      </div>
+      <div class="prod-glass glass-panel">
+        <span class="prod-icon">🪙</span>
+        <div class="prod-name">RDCL Recovery</div>
+        <div class="prod-desc">Priority closed-loan recovery queues with agent assignment.</div>
+      </div>
+    </div>
 
+    <div class="roles-strip reveal">
+      <div class="role-glass">
+        <span class="emoji">👑</span>
+        <h4>Software Admin</h4>
+        <p>Multi-merchant oversight &amp; audit logs</p>
+      </div>
+      <div class="role-glass">
+        <span class="emoji">🏪</span>
+        <h4>Merchant</h4>
+        <p>CBS config, branches &amp; settlements</p>
+      </div>
+      <div class="role-glass">
+        <span class="emoji">🏢</span>
+        <h4>Branch Admin</h4>
+        <p>Branch accounts, agents &amp; Day Ops</p>
+      </div>
+      <div class="role-glass">
+        <span class="emoji">👤</span>
+        <h4>Field Agent</h4>
+        <p>Doorstep Cash/QR &amp; commissions</p>
+      </div>
+      <div class="role-glass">
+        <span class="emoji">👥</span>
+        <h4>Customer</h4>
+        <p>Self-service QR pay &amp; receipts</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PAGE 4: EXECUTIVE CTA ─── -->
+  <section id="page-4" class="page-section" style="padding-bottom: 40px;">
+    <div class="cta-glass glass-panel reveal">
+      <div class="eyebrow"><span class="dot"></span> Ready for Production</div>
+      <h2 class="cta-title">
+        Elevate Your <span class="classic-serif">Collection</span> Experience
+      </h2>
+      <p class="cta-sub">
+        Powered by React 18, .NET 8, and real-time Core Banking APIs — already live on cloud infrastructure.
+      </p>
+      <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+        <a href="https://e.collect.org.in" class="btn-primary">🚀 Open Live Portal</a>
+        <button type="button" class="btn-glass" onclick="window.print()">🖨️ Save Classic PDF</button>
+      </div>
+      <div class="trust-row">
+        <span>🌐 e.collect.org.in</span>
+        <span>⚡ Real-Time CBS Sync</span>
+        <span>🔒 JWT + OTP Secured</span>
+        <span>📱 Mobile &amp; Desktop Ready</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 eCollect · Smart Payment Solutions</div>
+    <div>FinWin Solutions · CBS-Integrated Collection Platform</div>
+  </footer>
+
+  <button type="button" class="print-fab no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+
+  <script>
+    // Scroll Reveal Animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Interactive Mockup Tab Switcher
+    const tabRows = {
+      SB: [
+        ['Arun Menon · SB-1042', 'Daily Deposit', '₹1,500', 'CBS Posted'],
+        ['Lakshmi Nair · SB-1089', 'Savings', '₹2,000', 'UPI QR Paid'],
+        ['Thomas V · SB-1124', 'Daily Deposit', '₹500', 'Cash Synced']
+      ],
+      RD: [
+        ['Meera Krishnan · RD-401', 'RD-12M', '₹3,000', 'CBS Posted'],
+        ['Suresh Babu · RD-418', 'RD-24M', '₹2,500', 'UPI QR Paid'],
+        ['Anitha Raj · RD-452', 'RD-12M', '₹1,000', 'CBS Posted']
+      ],
+      LOAN: [
+        ['Noyal Johnson · LN-1005', 'Gold Loan EMI', '₹8,450', 'CBS Posted'],
+        ['Deepak Kurian · LN-1044', 'Personal Loan', '₹12,200', 'UPI QR Paid'],
+        ['Ramesh P · LN-1091', 'Vehicle Loan', '₹6,800', 'CBS Posted']
+      ],
+      FD: [
+        ['Joseph Mathew · FD-802', 'Fixed Deposit 12M', '₹50,000', 'Active'],
+        ['Radha Devi · FD-819', 'Senior FD 24M', '₹1,00,000', 'CBS Posted'],
+        ['Vineeth S · FD-831', 'Fixed Deposit 12M', '₹25,000', 'Active']
+      ],
+      RDCL: [
+        ['Kiran Das · RDCL-204', 'Closed Loan Rec', '₹4,200', 'CBS Posted'],
+        ['Sajith Kumar · RDCL-219', 'Closed Loan Rec', '₹3,100', 'UPI QR Paid'],
+        ['Binu Jose · RDCL-228', 'Closed Loan Rec', '₹2,750', 'Cash Synced']
+      ]
+    };
+
+    const mockTabs = document.getElementById('mockTabs');
+    const mockTable = document.getElementById('mockTable');
+
+    mockTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.mock-tab');
+      if (!btn) return;
+      mockTabs.querySelectorAll('.mock-tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const rows = tabRows[btn.dataset.tab] || tabRows.SB;
+      mockTable.innerHTML =
+        '<div class="mock-row head"><span>Customer / A/C</span><span>Product</span><span>Amount</span><span>Status</span></div>' +
+        rows.map((r) => {
+          const parts = r[0].split(' · ');
+          return `<div class="mock-row"><span><strong>${parts[0]}</strong> · ${parts[1]}</span><span>${r[1]}</span><span>${r[2]}</span><span><span class="badge-ok">${r[3]}</span></span></div>`;
+        }).join('');
+    });
+  </script>
 </body>
 </html>
