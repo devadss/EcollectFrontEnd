@@ -514,52 +514,73 @@
     }
     .phone-bezel {
       border-radius: 30px;
-      padding: 15px;
+      padding: 12px;
       background: linear-gradient(165deg, rgba(22, 20, 16, 0.92), rgba(10, 10, 14, 0.96));
       border: 1.5px solid rgba(212, 175, 55, 0.36);
       box-shadow: 0 30px 70px rgba(0,0,0,0.7), inset 0 1px 0 rgba(246, 220, 136, 0.24);
       display: flex; flex-direction: column; justify-content: space-between;
       animation: gentleFloat 6s ease-in-out infinite reverse;
     }
-    .phone-notch {
-      width: 78px; height: 13px;
-      background: #040406;
-      border-radius: 0 0 10px 10px;
-      margin: -15px auto 10px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-    }
-    .phone-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; color: var(--gold-light); font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .phone-card {
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      margin-bottom: 8px;
-    }
-    .qr-box {
-      background: #fff;
-      border-radius: 13px;
-      padding: 11px;
-      position: relative;
+    .phone-screen-real {
+      border-radius: 20px;
       overflow: hidden;
-      margin: 6px 0 8px;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      background: #0b0c10;
     }
-    .qr-scan {
-      position: absolute;
-      left: 8px; right: 8px;
-      height: 2.5px;
-      background: linear-gradient(90deg, transparent, #d4af37, #050507, #d4af37, transparent);
-      box-shadow: 0 0 12px #d4af37;
-      animation: scanMove 2.4s ease-in-out infinite;
+    .phone-screen-real img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.5s ease;
     }
-    @keyframes scanMove {
-      0%, 100% { top: 10px; }
-      50% { top: calc(100% - 12px); }
+    .phone-bezel:hover .phone-screen-real img { transform: scale(1.02); }
+    .phone-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
     }
+    .phone-tab {
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .phone-tab.active {
+      background: rgba(212,175,55,0.18);
+      border-color: rgba(212,175,55,0.45);
+      color: var(--gold-light);
+    }
+    .mobile-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .mobile-shot-card {
+      padding: 14px;
+      border-radius: 22px;
+      text-align: center;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .mobile-shot-card:hover { transform: translateY(-4px); border-color: var(--gold-light); }
+    .mobile-shot-card img {
+      width: 100%;
+      max-width: 240px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      display: block;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+    .mobile-shot-card h4 { font-size: 13.5px; font-weight: 700; color: var(--gold-light); margin-bottom: 3px; }
+    .mobile-shot-card p { font-size: 11.5px; color: var(--muted); }
 
     .diagram-panel {
       border-radius: 22px;
@@ -731,7 +752,7 @@
       .cta-row { flex-direction: column; align-items: stretch; }
       .btn-primary, .btn-glass { justify-content: center; width: 100%; padding: 12px 18px; font-size: 13.5px; }
 
-      .flow-diagram, .products-row, .sync-banner, .hero-kpis, .channel-grid, .risk-cards, .ai-bullets {
+      .flow-diagram, .products-row, .sync-banner, .hero-kpis, .channel-grid, .risk-cards, .ai-bullets, .mobile-trio {
         grid-template-columns: 1fr;
       }
 
@@ -970,43 +991,15 @@
     </div>
 
     <div class="mobile-arch-grid">
-      <!-- Agent Mobile App Screen -->
+      <!-- Real Agent Mobile App Screen -->
       <div class="phone-bezel reveal">
-        <div>
-          <div class="phone-notch"></div>
-          <div class="phone-header">
-            <span>📱 Agent App (Android/iOS)</span>
-            <span style="color:var(--emerald);">● SHIFT OPEN</span>
-          </div>
-          <div class="phone-card">
-            <div style="font-size:10px; color:var(--muted);">LOAN / RD / SB DUE LIST</div>
-            <div style="font-size:13.5px; font-weight:700;">Arun Menon · SB-1042</div>
-            <div style="font-size:11px; color:var(--gold-light);">SB / Daily Deposit · ₹1,500</div>
-          </div>
-          <div class="qr-box">
-            <div class="qr-scan"></div>
-            <svg viewBox="0 0 120 120" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="120" height="120" fill="#fff"/>
-              <rect x="10" y="10" width="28" height="28" rx="4" stroke="#09090d" stroke-width="6"/>
-              <rect x="19" y="19" width="10" height="10" fill="#b5891b"/>
-              <rect x="82" y="10" width="28" height="28" rx="4" stroke="#09090d" stroke-width="6"/>
-              <rect x="91" y="19" width="10" height="10" fill="#09090d"/>
-              <rect x="10" y="82" width="28" height="28" rx="4" stroke="#09090d" stroke-width="6"/>
-              <rect x="19" y="91" width="10" height="10" fill="#b5891b"/>
-              <rect x="48" y="14" width="8" height="8" fill="#09090d"/><rect x="62" y="14" width="10" height="8" fill="#09090d"/>
-              <rect x="48" y="28" width="12" height="8" fill="#b5891b"/><rect x="64" y="28" width="8" height="12" fill="#09090d"/>
-              <rect x="14" y="48" width="12" height="8" fill="#09090d"/><rect x="30" y="50" width="12" height="10" fill="#b5891b"/>
-              <rect x="52" y="50" width="16" height="16" rx="3" fill="#09090d"/>
-              <rect x="76" y="48" width="12" height="8" fill="#09090d"/><rect x="96" y="50" width="12" height="12" fill="#b5891b"/>
-              <rect x="48" y="74" width="10" height="12" fill="#09090d"/><rect x="64" y="74" width="14" height="8" fill="#b5891b"/>
-              <rect x="84" y="72" width="10" height="14" fill="#09090d"/><rect x="98" y="80" width="10" height="10" fill="#09090d"/>
-              <rect x="48" y="92" width="18" height="8" fill="#09090d"/><rect x="74" y="96" width="14" height="10" fill="#b5891b"/>
-            </svg>
-          </div>
+        <div class="phone-screen-real">
+          <img id="agentPhoneImg" src="./images/mobile-collect.jpg" alt="eCollect Agent Mobile App — Collect Payment" />
         </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
-          <div style="text-align:center; padding:8px; border-radius:10px; background:rgba(212,175,55,0.16); border:1px solid rgba(212,175,55,0.35); font-size:11px; font-weight:700; color:var(--gold-light);">UPI QR Collect</div>
-          <div style="text-align:center; padding:8px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.12); font-size:11px; font-weight:600;">Cash + KYC</div>
+        <div class="phone-switcher" id="phoneSwitcher">
+          <button type="button" class="phone-tab" data-src="./images/mobile-home.jpg">Home</button>
+          <button type="button" class="phone-tab active" data-src="./images/mobile-collect.jpg">Collect</button>
+          <button type="button" class="phone-tab" data-src="./images/mobile-profile.jpg">Profile</button>
         </div>
       </div>
 
@@ -1058,6 +1051,25 @@
             <span>Merchant-scoped JWT + OTP auth isolates branches, agents, and ledgers.</span>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Real Mobile App 3-Screen Showcase -->
+    <div class="mobile-trio reveal">
+      <div class="mobile-shot-card glass">
+        <img src="./images/mobile-home.jpg" alt="Agent Mobile App Home & Collection Summary" />
+        <h4>Agent Home &amp; Live Summary</h4>
+        <p>Live monthly totals, RD / Loan / SB counts &amp; collection activity trend.</p>
+      </div>
+      <div class="mobile-shot-card glass">
+        <img src="./images/mobile-collect.jpg" alt="Agent Mobile App Collect Payment Methods" />
+        <h4>QR Code · Payment Link · Cash</h4>
+        <p>Collect instantly via Dynamic UPI QR, secure link, or cash entry.</p>
+      </div>
+      <div class="mobile-shot-card glass">
+        <img src="./images/mobile-profile.jpg" alt="Agent Mobile App Profile & Enabled Services" />
+        <h4>Verified Profile &amp; Services</h4>
+        <p>Merchant-linked agent ID with live RD &amp; SB / Daily Deposit access.</p>
       </div>
     </div>
   </section>
@@ -1124,6 +1136,18 @@
     }, { threshold: 0.12 });
 
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    const phoneSwitcher = document.getElementById('phoneSwitcher');
+    const agentPhoneImg = document.getElementById('agentPhoneImg');
+    if (phoneSwitcher && agentPhoneImg) {
+      phoneSwitcher.addEventListener('click', (e) => {
+        const btn = e.target.closest('.phone-tab');
+        if (!btn) return;
+        phoneSwitcher.querySelectorAll('.phone-tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        agentPhoneImg.src = btn.dataset.src;
+      });
+    }
   </script>
 </body>
 </html>
