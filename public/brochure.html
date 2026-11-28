@@ -726,8 +726,20 @@
       .reveal { opacity: 1 !important; transform: none !important; }
     }
 
+    .gallery-grid.two-up {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .insight-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 42px;
+    }
     @media (max-width: 980px) {
-      .hero-grid, .ai-grid, .gallery-grid, .mobile-arch-grid { grid-template-columns: 1fr; gap: 24px; }
+      .hero-grid, .ai-grid, .gallery-grid, .gallery-grid.two-up, .insight-strip, .mobile-arch-grid { grid-template-columns: 1fr; gap: 20px; }
       .phone-bezel { max-width: 330px; width: 100%; margin: 0 auto; }
       .flow-diagram, .sync-banner, .channel-grid, .risk-cards { grid-template-columns: repeat(2, 1fr); }
       .products-row { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
@@ -955,7 +967,7 @@
       <p class="sec-desc">Real-time branch intelligence paired with our Android &amp; iOS Agent Mobile App — both synced to CBS on one unified engine.</p>
     </div>
 
-    <div class="gallery-grid">
+    <div class="gallery-grid two-up">
       <div class="screen-bezel glass reveal">
         <div class="bezel-bar">
           <div class="dots"><span></span><span></span><span></span></div>
@@ -971,22 +983,37 @@
         </div>
       </div>
 
-      <div class="insight-cards reveal">
-        <div class="insight-card glass">
-          <div class="insight-tag">01 · Settlement Trajectory</div>
-          <h3>Gross Volume &amp; Exports</h3>
-          <p>Live collection analytics with one-click Excel, PDF, and CSV audit exports.</p>
+      <div class="screen-bezel glass reveal">
+        <div class="bezel-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-pill">e.collect.org.in/transactions</div>
+          <div class="live-badge">● AUDIT LEDGER</div>
         </div>
-        <div class="insight-card glass">
-          <div class="insight-tag">02 · Channel Split</div>
-          <h3>UPI vs Cash Telemetry</h3>
-          <p>Compare Dynamic UPI QR collections against doorstep cash entries instantly.</p>
+        <div class="screen-img-wrap">
+          <img src="./images/screen-transactions.jpg" alt="eCollect Live Transaction History and UTR Audit Ledger" />
         </div>
-        <div class="insight-card glass">
-          <div class="insight-tag">03 · Agent Oversight</div>
-          <h3>Geo-Location &amp; Receipts</h3>
-          <p>Track pending dues, live agent coordinates, and issued borrower receipts.</p>
+        <div class="screen-caption">
+          <span><strong>Transaction History</strong> · Receipt, UTR, Agent &amp; Date Filters</span>
+          <span>Excel · PDF · CSV</span>
         </div>
+      </div>
+    </div>
+
+    <div class="insight-strip reveal">
+      <div class="insight-card glass">
+        <div class="insight-tag">01 · Settlement Trajectory</div>
+        <h3>Gross Volume &amp; Exports</h3>
+        <p>Live collection analytics with one-click Excel, PDF, and CSV audit exports.</p>
+      </div>
+      <div class="insight-card glass">
+        <div class="insight-tag">02 · Transaction Audit</div>
+        <h3>UTR, Receipt &amp; Mode Filters</h3>
+        <p>Filter instantly by Success, Pending, Failed, Agent, Date Range, or Product Type.</p>
+      </div>
+      <div class="insight-card glass">
+        <div class="insight-tag">03 · Agent Oversight</div>
+        <h3>Geo-Location &amp; Receipts</h3>
+        <p>Track pending dues, live agent coordinates, and issued borrower receipts.</p>
       </div>
     </div>
 
