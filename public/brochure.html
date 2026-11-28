@@ -11,20 +11,20 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #050507;
-      --bg-card: rgba(14, 14, 18, 0.7);
-      --gold: #d4af37;
-      --gold-light: #f6dc88;
-      --gold-deep: #9c7614;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --border: rgba(212, 175, 55, 0.24);
-      --text: #f8f5ee;
-      --muted: #a6a095;
-      --dim: #736d63;
-      --grad-gold: linear-gradient(135deg, #fce8a6 0%, #d4af37 48%, #9c7614 100%);
-      --grad-btn: linear-gradient(135deg, #e5c158 0%, #b5891b 100%);
+      --bg: #f3f8ff;
+      --bg-card: rgba(255, 255, 255, 0.76);
+      --gold: #2563eb;
+      --gold-light: #1d4ed8;
+      --gold-deep: #0284c7;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --border: rgba(59, 130, 246, 0.22);
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --grad-gold: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0ea5e9 100%);
+      --grad-btn: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
     }
 
     html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
@@ -42,21 +42,21 @@
     code {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.9em;
-      color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.12);
+      color: #1d4ed8;
+      background: rgba(59, 130, 246, 0.12);
       padding: 1px 6px;
       border-radius: 5px;
     }
 
-    /* ─── Ambient Golden-Black Glass Backdrop ─── */
+    /* ─── Ambient White & Light-Medium Blue Glass Backdrop ─── */
     .ambient-photo {
       position: fixed;
       inset: 0;
       z-index: -3;
-      background: url('./images/glass-bg-gold.jpg') center/cover no-repeat;
-      opacity: 0.52;
-      filter: contrast(1.08) saturate(1.1);
-      transform: scale(1.02);
+      background: url('./login-3d-glass.jpg') center/cover no-repeat;
+      opacity: 0.18;
+      filter: brightness(1.5) saturate(1.25) hue-rotate(-8deg);
+      transform: scale(1.04);
     }
 
     .ambient-canvas {
@@ -64,23 +64,23 @@
       inset: 0;
       z-index: -2;
       background:
-        radial-gradient(circle at 14% 18%, rgba(212, 175, 55, 0.16), transparent 44%),
-        radial-gradient(circle at 86% 24%, rgba(180, 136, 17, 0.14), transparent 42%),
-        radial-gradient(circle at 50% 85%, rgba(212, 175, 55, 0.1), transparent 50%),
-        linear-gradient(180deg, rgba(4, 4, 6, 0.55) 0%, rgba(9, 9, 13, 0.68) 50%, rgba(4, 4, 6, 0.72) 100%);
+        radial-gradient(circle at 14% 16%, rgba(96, 165, 250, 0.28), transparent 46%),
+        radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.24), transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(147, 197, 253, 0.28), transparent 52%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(239, 246, 255, 0.82) 50%, rgba(255, 255, 255, 0.86) 100%);
     }
 
     .orb {
       position: fixed;
       border-radius: 50%;
-      filter: blur(95px);
+      filter: blur(90px);
       pointer-events: none;
       z-index: -1;
-      opacity: 0.24;
+      opacity: 0.38;
       animation: floatOrb 20s ease-in-out infinite alternate;
     }
-    .orb-1 { width: 480px; height: 480px; background: #d4af37; top: -150px; left: -120px; }
-    .orb-2 { width: 420px; height: 420px; background: #9c7614; bottom: -140px; right: -100px; animation-delay: -7s; }
+    .orb-1 { width: 480px; height: 480px; background: #60a5fa; top: -150px; left: -120px; }
+    .orb-2 { width: 420px; height: 420px; background: #38bdf8; bottom: -140px; right: -100px; animation-delay: -7s; }
 
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
@@ -91,12 +91,12 @@
     /* ─── Glassmorphism Surface ─── */
     .glass {
       background: var(--bg-card);
-      backdrop-filter: blur(24px) saturate(145%);
-      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
       border: 1px solid var(--border);
       box-shadow:
-        0 26px 64px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(246, 220, 136, 0.18);
+        0 20px 50px rgba(37, 99, 235, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
     }
 
     /* ─── Floating Glass Nav ─── */
@@ -112,11 +112,11 @@
       justify-content: space-between;
       padding: 11px 24px;
       border-radius: 18px;
-      background: rgba(10, 10, 14, 0.74);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(212, 175, 55, 0.24);
-      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(59, 130, 246, 0.24);
+      box-shadow: 0 12px 36px rgba(37, 99, 235, 0.12);
     }
 
     .nav-brand {
@@ -133,7 +133,7 @@
       text-transform: uppercase;
       color: var(--gold-light);
       padding-left: 10px;
-      border-left: 1px solid rgba(212, 175, 55, 0.3);
+      border-left: 1px solid rgba(59, 130, 246, 0.3);
     }
 
     .nav-links {
@@ -145,7 +145,7 @@
       color: var(--muted);
       text-decoration: none;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--gold-light); }
@@ -156,12 +156,12 @@
       font-size: 12.5px;
       font-weight: 700;
       text-decoration: none;
-      color: #0b0904;
+      color: #ffffff;
       background: var(--grad-btn);
-      box-shadow: 0 6px 22px rgba(212, 175, 55, 0.28);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
       transition: transform 0.2s, box-shadow 0.2s;
     }
-    .btn-gold-sm:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(212, 175, 55, 0.42); }
+    .btn-gold-sm:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(37, 99, 235, 0.4); }
 
     /* ─── Sections ─── */
     .page-section {
@@ -174,24 +174,14 @@
     .page-section::before {
       content: '';
       position: absolute;
-      inset: 28px 12px;
+      inset: 24px 12px;
       border-radius: 32px;
-      background: url('./images/glass-bg-gold.jpg') center/cover no-repeat;
-      opacity: 0.18;
-      filter: blur(2px) contrast(1.06);
+      background: linear-gradient(135deg, rgba(219, 234, 254, 0.65), rgba(224, 242, 254, 0.45));
+      opacity: 0.7;
       z-index: -1;
       pointer-events: none;
-      mask-image: radial-gradient(ellipse at center, black 45%, transparent 90%);
-      -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 90%);
-    }
-    #page-2::before {
-      background-image: url('./login-3d-glass.jpg');
-      opacity: 0.16;
-      filter: sepia(35%) hue-rotate(8deg) contrast(1.15) blur(3px);
-    }
-    #page-4::before {
-      background-position: bottom center;
-      opacity: 0.22;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
     }
 
     .eyebrow {
@@ -260,26 +250,26 @@
       padding: 13px 26px;
       border-radius: 12px;
       font-weight: 700; font-size: 14px;
-      color: #0b0904; text-decoration: none;
+      color: #ffffff; text-decoration: none;
       background: var(--grad-btn);
-      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.28);
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.28);
       transition: transform 0.25s, box-shadow 0.25s;
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(212, 175, 55, 0.45); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(37, 99, 235, 0.42); }
 
     .btn-glass {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 13px 24px;
       border-radius: 12px;
       font-weight: 600; font-size: 14px;
-      color: var(--text); text-decoration: none;
-      background: rgba(255, 255, 255, 0.04);
+      color: var(--gold-light); text-decoration: none;
+      background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--border);
       backdrop-filter: blur(12px);
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
     }
-    .btn-glass:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.08); }
+    .btn-glass:hover { border-color: var(--gold); background: rgba(219, 234, 254, 0.85); }
 
     .hero-kpis {
       display: grid;
@@ -289,8 +279,9 @@
     .kpi-pill {
       padding: 13px 14px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(212, 175, 55, 0.18);
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.06);
     }
     .kpi-val {
       font-size: 18px; font-weight: 800;
@@ -346,8 +337,8 @@
       padding: 11px 16px;
       display: flex; justify-content: space-between; align-items: center;
       font-size: 11.5px; color: var(--muted);
-      background: rgba(8, 8, 12, 0.9);
-      border-top: 1px solid rgba(212, 175, 55, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      border-top: 1px solid rgba(59, 130, 246, 0.16);
     }
     .screen-caption strong { color: var(--gold-light); }
 
@@ -515,17 +506,17 @@
     .phone-bezel {
       border-radius: 30px;
       padding: 12px;
-      background: linear-gradient(165deg, rgba(22, 20, 16, 0.92), rgba(10, 10, 14, 0.96));
-      border: 1.5px solid rgba(212, 175, 55, 0.36);
-      box-shadow: 0 30px 70px rgba(0,0,0,0.7), inset 0 1px 0 rgba(246, 220, 136, 0.24);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(239, 246, 255, 0.96));
+      border: 1.5px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 24px 56px rgba(37, 99, 235, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       display: flex; flex-direction: column; justify-content: space-between;
       animation: gentleFloat 6s ease-in-out infinite reverse;
     }
     .phone-screen-real {
       border-radius: 20px;
       overflow: hidden;
-      border: 1px solid rgba(212, 175, 55, 0.22);
-      background: #0b0c10;
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      background: #ffffff;
     }
     .phone-screen-real img {
       width: 100%;
@@ -713,15 +704,15 @@
       padding: 11px 18px;
       border-radius: 13px;
       font-family: inherit; font-size: 12.5px; font-weight: 700;
-      color: #0b0904; background: var(--grad-btn);
-      border: 1px solid rgba(255,255,255,0.2);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      color: #ffffff; background: var(--grad-btn);
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.32);
       cursor: pointer;
     }
 
     @media print {
       .no-print { display: none !important; }
-      body { background: #050507 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #f3f8ff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .page-section { page-break-after: always; padding-top: 32px !important; }
       .reveal { opacity: 1 !important; transform: none !important; }
     }
@@ -808,8 +799,8 @@
   <!-- ─── Floating Glass Nav ─── -->
   <nav class="nav no-print">
     <a href="#page-1" class="nav-brand">
-      <img src="./ecollect-logo-dark-clean.png" alt="eCollect" onerror="this.style.display='none';" />
-      <span class="nav-brand-tag">AI &amp; Gold Edition</span>
+      <img src="./ecollect-logo-clean.png" alt="eCollect" onerror="this.style.display='none';" />
+      <span class="nav-brand-tag">AI &amp; Cloud Suite</span>
     </a>
     <ul class="nav-links">
       <li><a href="#page-1">Live Console</a></li>
@@ -1150,7 +1141,7 @@
 
   <footer>
     <div>© 2026 E-Collect Fintech Private Limited · Smart Payment Solutions</div>
-    <div>AI-Powered Collection &amp; Reminder Suite · Gold Edition</div>
+    <div>AI-Powered Collection &amp; Reminder Suite</div>
   </footer>
 
   <button type="button" class="print-fab no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
