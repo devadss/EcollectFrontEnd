@@ -225,6 +225,7 @@ const Sidebar = ({
     if (key.includes('report') || key.includes('analytics')) return <Icons.Reports />;
     if (key.includes('customer')) return <Icons.Customers />;
     if (key.includes('payment')) return <Icons.Payments />;
+    if (key.includes('wallet') || key.includes('credit')) return <Icons.Accounts />;
     if (key.includes('notif') || key.includes('alert')) return <Icons.Bell />;
     if (key.includes('setting')) return <Icons.Settings />;
     if (key.includes('profile')) return <Icons.Profile />;
@@ -242,6 +243,7 @@ const Sidebar = ({
           section: 'Collections', items: [
             { label: 'Daily Due List', path: '/due-list' },
             { label: 'Delinquency Buckets', path: '/buckets' },
+            { label: 'Communication Wallet', path: '/wallet' },
           ]
         },
         {
@@ -277,6 +279,7 @@ const Sidebar = ({
             { label: 'Accounts & Collections', path: '/accounts' },
             { label: 'Daily Due List', path: '/due-list' },
             { label: 'Delinquency Buckets', path: '/buckets' },
+            { label: 'Communication Wallet', path: '/wallet' },
           ]
         },
         {
@@ -496,6 +499,12 @@ const Sidebar = ({
         p.includes('due-list') || l.includes('due list') ||
         p.includes('bucket') || l.includes('bucket');
       if (isCollectionMenu && (isSoftwareAdmin || isMerchant || isIntegrated)) {
+        return false;
+      }
+
+      // Communication Wallet (SMS / WhatsApp / Voice credits, limits, history) is for Non-Integrated institutions.
+      const isWalletMenu = p.includes('wallet') || l.includes('wallet');
+      if (isWalletMenu && isIntegrated) {
         return false;
       }
 
