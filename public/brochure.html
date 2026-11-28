@@ -54,9 +54,10 @@
       inset: 0;
       z-index: -3;
       background: url('./login-3d-glass.jpg') center/cover no-repeat;
-      opacity: 0.18;
-      filter: brightness(1.5) saturate(1.25) hue-rotate(-8deg);
-      transform: scale(1.04);
+      opacity: 0.34;
+      filter: brightness(1.38) saturate(1.22) hue-rotate(-6deg);
+      transform: scale(1.03);
+      transition: background-image 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
     }
 
     .ambient-canvas {
@@ -64,10 +65,11 @@
       inset: 0;
       z-index: -2;
       background:
-        radial-gradient(circle at 14% 16%, rgba(96, 165, 250, 0.28), transparent 46%),
-        radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.24), transparent 44%),
-        radial-gradient(circle at 50% 85%, rgba(147, 197, 253, 0.28), transparent 52%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(239, 246, 255, 0.82) 50%, rgba(255, 255, 255, 0.86) 100%);
+        radial-gradient(circle at 14% 16%, rgba(96, 165, 250, 0.24), transparent 46%),
+        radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.2), transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(147, 197, 253, 0.24), transparent 52%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(239, 246, 255, 0.62) 50%, rgba(255, 255, 255, 0.66) 100%);
+      transition: background 0.4s ease;
     }
 
     .orb {
@@ -176,12 +178,117 @@
       position: absolute;
       inset: 24px 12px;
       border-radius: 32px;
-      background: linear-gradient(135deg, rgba(219, 234, 254, 0.65), rgba(224, 242, 254, 0.45));
-      opacity: 0.7;
+      background: url('./login-3d-glass.jpg') center/cover no-repeat;
+      opacity: 0.22;
+      filter: brightness(1.35) saturate(1.2) blur(1px);
       z-index: -1;
       pointer-events: none;
       mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
       -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+    }
+
+    /* ─── Theme Switcher Button & Golden-Black Theme Overrides ─── */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--gold-light);
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.26);
+      transition: all 0.2s ease;
+    }
+    .theme-toggle:hover {
+      background: rgba(59, 130, 246, 0.18);
+      transform: translateY(-1px);
+    }
+
+    html[data-theme="gold"] {
+      --bg: #050507;
+      --bg-card: rgba(14, 14, 18, 0.66);
+      --gold: #d4af37;
+      --gold-light: #f6dc88;
+      --gold-deep: #9c7614;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --border: rgba(212, 175, 55, 0.24);
+      --text: #f8f5ee;
+      --muted: #a6a095;
+      --dim: #736d63;
+      --grad-gold: linear-gradient(135deg, #fce8a6 0%, #d4af37 48%, #9c7614 100%);
+      --grad-btn: linear-gradient(135deg, #e5c158 0%, #b5891b 100%);
+    }
+    html[data-theme="gold"] code {
+      color: #f6dc88;
+      background: rgba(212, 175, 55, 0.14);
+    }
+    html[data-theme="gold"] .ambient-photo {
+      background-image: url('./images/glass-bg-gold.jpg');
+      opacity: 0.56;
+      filter: contrast(1.08) saturate(1.12);
+    }
+    html[data-theme="gold"] .ambient-canvas {
+      background:
+        radial-gradient(circle at 14% 18%, rgba(212, 175, 55, 0.16), transparent 44%),
+        radial-gradient(circle at 86% 24%, rgba(180, 136, 17, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(212, 175, 55, 0.1), transparent 50%),
+        linear-gradient(180deg, rgba(4, 4, 6, 0.52) 0%, rgba(9, 9, 13, 0.64) 50%, rgba(4, 4, 6, 0.68) 100%);
+    }
+    html[data-theme="gold"] .orb-1 { background: #d4af37; opacity: 0.24; }
+    html[data-theme="gold"] .orb-2 { background: #9c7614; opacity: 0.22; }
+    html[data-theme="gold"] .glass {
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(246, 220, 136, 0.18);
+    }
+    html[data-theme="gold"] .nav {
+      background: rgba(10, 10, 14, 0.74);
+      border-color: rgba(212, 175, 55, 0.24);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+    }
+    html[data-theme="gold"] .nav-brand-tag { border-left-color: rgba(212, 175, 55, 0.3); }
+    html[data-theme="gold"] .theme-toggle {
+      background: rgba(212, 175, 55, 0.12);
+      border-color: rgba(212, 175, 55, 0.3);
+    }
+    html[data-theme="gold"] .btn-gold-sm,
+    html[data-theme="gold"] .btn-primary,
+    html[data-theme="gold"] .print-fab {
+      color: #0b0904;
+    }
+    html[data-theme="gold"] .btn-glass {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    html[data-theme="gold"] .kpi-pill,
+    html[data-theme="gold"] .risk-card,
+    html[data-theme="gold"] .channel-card,
+    html[data-theme="gold"] .flow-node {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(212, 175, 55, 0.22);
+    }
+    html[data-theme="gold"] .screen-caption {
+      background: rgba(8, 8, 12, 0.9);
+      border-top-color: rgba(212, 175, 55, 0.16);
+    }
+    html[data-theme="gold"] .phone-bezel {
+      background: linear-gradient(165deg, rgba(22, 20, 16, 0.92), rgba(10, 10, 14, 0.96));
+      border-color: rgba(212, 175, 55, 0.36);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(246, 220, 136, 0.24);
+    }
+    html[data-theme="gold"] .page-section::before {
+      background: url('./images/glass-bg-gold.jpg') center/cover no-repeat;
+      opacity: 0.22;
+      filter: blur(1px) contrast(1.06);
     }
 
     .eyebrow {
@@ -799,7 +906,7 @@
   <!-- ─── Floating Glass Nav ─── -->
   <nav class="nav no-print">
     <a href="#page-1" class="nav-brand">
-      <img src="./ecollect-logo-clean.png" alt="eCollect" onerror="this.style.display='none';" />
+      <img id="navLogo" src="./ecollect-logo-clean.png" alt="eCollect" onerror="this.style.display='none';" />
       <span class="nav-brand-tag">AI &amp; Cloud Suite</span>
     </a>
     <ul class="nav-links">
@@ -808,7 +915,10 @@
       <li><a href="#page-3">Agent App &amp; Flow</a></li>
       <li><a href="#page-4">Products</a></li>
     </ul>
-    <a href="https://e.collect.org.in" class="btn-gold-sm">Launch Portal →</a>
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle" id="themeToggle" title="Switch Brochure Theme">🌙 Gold</button>
+      <a href="https://e.collect.org.in" class="btn-gold-sm">Launch Portal →</a>
+    </div>
   </nav>
 
   <!-- ─── PAGE 1: HERO + REAL-TIME DASHBOARD SCREENSHOT ─── -->
@@ -1164,6 +1274,34 @@
         phoneSwitcher.querySelectorAll('.phone-tab').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         agentPhoneImg.src = btn.dataset.src;
+      });
+    }
+
+    // Live Theme Switcher (White & Light Blue <-> Golden Black)
+    const themeToggle = document.getElementById('themeToggle');
+    const navLogo = document.getElementById('navLogo');
+    const applyTheme = (theme) => {
+      if (theme === 'gold') {
+        document.documentElement.setAttribute('data-theme', 'gold');
+        if (themeToggle) themeToggle.textContent = '☀️ Light Blue';
+        if (navLogo) navLogo.src = './ecollect-logo-dark-clean.png';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        if (themeToggle) themeToggle.textContent = '🌙 Gold';
+        if (navLogo) navLogo.src = './ecollect-logo-clean.png';
+      }
+      try { localStorage.setItem('ecollect_brochure_theme', theme); } catch (e) {}
+    };
+
+    try {
+      const saved = localStorage.getItem('ecollect_brochure_theme');
+      if (saved === 'gold') applyTheme('gold');
+    } catch (e) {}
+
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const isGold = document.documentElement.getAttribute('data-theme') === 'gold';
+        applyTheme(isGold ? 'blue' : 'gold');
       });
     }
   </script>
