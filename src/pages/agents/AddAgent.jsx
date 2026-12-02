@@ -115,8 +115,8 @@ const AddAgent = () => {
     const currentExternalAgents = externalAgentsRef.current;
 
     const targetMid = mid !== null ? String(mid) : (currentForm.merchantId ? String(currentForm.merchantId) : '');
-    const currentBranch = currentBranches.find(b => String(b.id) === String(currentForm.branchId));
-    const targetBranchCode = bCode || currentBranch?.code || currentBranch?.external_branch_id || '01';
+    const currentBranch = currentBranches.find(b => String(b.id ?? b.Id ?? b.branchId) === String(currentForm.branchId));
+    const targetBranchCode = bCode || currentBranch?.code || currentBranch?.Code || currentBranch?.branchCode || currentBranch?.BranchCode || currentBranch?.external_branch_id || currentBranch?.externalBranchId || '01';
 
     const cacheKey = `${targetMid}_${targetBranchCode}`;
     if (!force && fetchedAgentMerchantIdRef.current === cacheKey && currentExternalAgents.length > 0) {
@@ -133,24 +133,37 @@ const AddAgent = () => {
         brcode: targetBranchCode,
         branch_code: targetBranchCode,
         branchCode: targetBranchCode,
+        ...(currentForm.branchId ? { branchId: currentForm.branchId } : {}),
         ...(targetMid ? { merchantId: targetMid } : {})
       };
 
       const res = await agentApi.fetchAgentList(queryParams);
       let agents = [];
-      
-      if (res && typeof res === 'object') {
-        if (res.data && res.data.data && res.data.data.Agentlist && Array.isArray(res.data.data.Agentlist.data)) {
-          agents = res.data.data.Agentlist.data; 
-        } else if (res.data && res.data.data && Array.isArray(res.data.data)) {
-          agents = res.data.data; 
-        } else if (res.data && res.data.Agentlist && Array.isArray(res.data.Agentlist.data)) {
-          agents = res.data.Agentlist.data;
-        } else if (res.data && Array.isArray(res.data)) {
-          agents = res.data; 
-        } else if (Array.isArray(res)) {
-          agents = res;
-        }
+      const payload = res?.data;
+      const inner = payload?.data;
+
+      if (Array.isArray(inner?.Agentlist?.data)) {
+        agents = inner.Agentlist.data;
+      } else if (Array.isArray(inner?.AgentList?.data)) {
+        agents = inner.AgentList.data;
+      } else if (Array.isArray(inner?.data)) {
+        agents = inner.data;
+      } else if (Array.isArray(inner?.agents)) {
+        agents = inner.agents;
+      } else if (Array.isArray(inner?.Agentlist)) {
+        agents = inner.Agentlist;
+      } else if (Array.isArray(inner?.AgentList)) {
+        agents = inner.AgentList;
+      } else if (Array.isArray(inner)) {
+        agents = inner;
+      } else if (Array.isArray(payload?.Agentlist?.data)) {
+        agents = payload.Agentlist.data;
+      } else if (Array.isArray(payload?.AgentList?.data)) {
+        agents = payload.AgentList.data;
+      } else if (Array.isArray(payload)) {
+        agents = payload;
+      } else if (Array.isArray(res)) {
+        agents = res;
       }
       
       if (agents && agents.length > 0) {
@@ -363,8 +376,8 @@ const AddAgent = () => {
     }
 
     if (selectedBid && (integrationStatus === 'Y' || integrationStatus === 'Yes') && !isEdit) {
-      const selectedB = branches.find(b => String(b.id) === String(selectedBid));
-      const bCode = selectedB?.code || selectedB?.external_branch_id || '01';
+      const selectedB = branches.find(b => String(b.id ?? b.Id ?? b.branchId) === String(selectedBid));
+      const bCode = selectedB?.code || selectedB?.Code || selectedB?.branchCode || selectedB?.BranchCode || selectedB?.external_branch_id || selectedB?.externalBranchId || '01';
       loadExternalAgents(formData.merchantId, true, bCode);
     } else {
       setExternalAgents([]);
@@ -378,12 +391,12 @@ const AddAgent = () => {
     setSelectedAgentId(selectedId);
 
     const selectedAgent = externalAgents.find(a => 
-      String(a.Agent_ID || a.agentId || a.id) === String(selectedId)
+      String(a.Agent_ID ?? a.agent_id ?? a.agentCode ?? a.AgentCode ?? a.agentId ?? a.id ?? '') === String(selectedId)
     );
     
     if (selectedAgent) {
-      const aName = selectedAgent.Agent_NAME || selectedAgent.agentName || selectedAgent.name || '';
-      const aCode = selectedAgent.Agent_ID || selectedAgent.agentId || selectedAgent.id || '';
+      const aName = selectedAgent.Agent_NAME || selectedAgent.agent_name || selectedAgent.agentName || selectedAgent.AgentName || selectedAgent.name || selectedAgent.Name || '';
+      const aCode = selectedAgent.Agent_ID || selectedAgent.agent_id || selectedAgent.agentCode || selectedAgent.AgentCode || selectedAgent.agentId || selectedAgent.id || '';
 
       setFormData(prev => ({
         ...prev,
@@ -818,8 +831,8 @@ const AddAgent = () => {
                     >
                       <option value="">-- Select Agent from External API ({externalAgents.length} available) --</option>
                       {externalAgents.map((agent, index) => {
-                        const idVal = agent.Agent_ID || agent.agentId || agent.id;
-                        const nameVal = agent.Agent_NAME || agent.agentName || agent.name;
+                        const idVal = agent.Agent_ID || agent.agent_id || agent.agentCode || agent.AgentCode || agent.agentId || agent.id;
+                        const nameVal = agent.Agent_NAME || agent.agent_name || agent.agentName || agent.AgentName || agent.name || agent.Name;
                         return (
                           <option key={index} value={idVal}>
                             {nameVal} (Code: {idVal})
