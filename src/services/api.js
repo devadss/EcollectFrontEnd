@@ -594,6 +594,14 @@ export const accountApi = {
         });
     }
 
+    if (prod === 'RDCL') {
+      return api.get('/Branch/fetch-rdcl-customers', { params: enrichedParams })
+        .catch(() => api.get('/Branch/fetch-rd-customers', { params: enrichedParams }))
+        .catch(() => api.get('/Customer/fetch-rd-customers', { params: enrichedParams }))
+        .catch(() => api.get('/Account/get-all', { params: enrichedParams }))
+        .catch(() => api.get('/Account', { params: enrichedParams }));
+    }
+
     return api.get('/Branch/fetch-rd-customers', { params: enrichedParams })
       .catch(() => api.get('/Customer/fetch-rd-customers', { params: enrichedParams }))
       .catch(() => api.get('/Account/get-all', { params: enrichedParams }))
