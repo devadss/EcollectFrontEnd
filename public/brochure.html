@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eCollect | AI-Powered Collection &amp; Payment Reminder Solution — Executive Brochure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f3f8ff;
+      --bg-card: rgba(255, 255, 255, 0.76);
+      --gold: #2563eb;
+      --gold-light: #1d4ed8;
+      --gold-deep: #0284c7;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --border: rgba(59, 130, 246, 0.22);
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --grad-gold: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0ea5e9 100%);
+      --grad-btn: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    }
+
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9em;
+      color: #1d4ed8;
+      background: rgba(59, 130, 246, 0.12);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* ─── Ambient White & Light-Medium Blue Glass Backdrop ─── */
+    .ambient-photo {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background: url('./login-3d-glass.jpg') center/cover no-repeat;
+      opacity: 0.34;
+      filter: brightness(1.38) saturate(1.22) hue-rotate(-6deg);
+      transform: scale(1.03);
+      transition: background-image 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+    }
+
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(96, 165, 250, 0.24), transparent 46%),
+        radial-gradient(circle at 86% 24%, rgba(56, 189, 248, 0.2), transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(147, 197, 253, 0.24), transparent 52%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(239, 246, 255, 0.62) 50%, rgba(255, 255, 255, 0.66) 100%);
+      transition: background 0.4s ease;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.38;
+      animation: floatOrb 20s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 480px; height: 480px; background: #60a5fa; top: -150px; left: -120px; }
+    .orb-2 { width: 420px; height: 420px; background: #38bdf8; bottom: -140px; right: -100px; animation-delay: -7s; }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(28px, -24px) scale(1.06); }
+      100% { transform: translate(-20px, 26px) scale(0.95); }
+    }
+
+    /* ─── Glassmorphism Surface ─── */
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 20px 50px rgba(37, 99, 235, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    /* ─── Floating Glass Nav ─── */
+    .nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1180px, calc(100% - 32px));
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 24px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(59, 130, 246, 0.24);
+      box-shadow: 0 12px 36px rgba(37, 99, 235, 0.12);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .nav-brand img { height: 30px; width: auto; object-fit: contain; }
+    .nav-brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      padding-left: 10px;
+      border-left: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold-light); }
+
+    .btn-gold-sm {
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #ffffff;
+      background: var(--grad-btn);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.28);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-gold-sm:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(37, 99, 235, 0.4); }
+
+    /* ─── Sections ─── */
+    .page-section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 84px 24px 48px;
+      position: relative;
+    }
+    .page-section:first-of-type { padding-top: 120px; }
+    .page-section::before {
+      content: '';
+      position: absolute;
+      inset: 24px 12px;
+      border-radius: 32px;
+      background: url('./login-3d-glass.jpg') center/cover no-repeat;
+      opacity: 0.22;
+      filter: brightness(1.35) saturate(1.2) blur(1px);
+      z-index: -1;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+    }
+
+    /* ─── Theme Switcher Button & Golden-Black Theme Overrides ─── */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--gold-light);
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.26);
+      transition: all 0.2s ease;
+    }
+    .theme-toggle:hover {
+      background: rgba(59, 130, 246, 0.18);
+      transform: translateY(-1px);
+    }
+
+    html[data-theme="gold"] {
+      --bg: #050507;
+      --bg-card: rgba(14, 14, 18, 0.66);
+      --gold: #d4af37;
+      --gold-light: #f6dc88;
+      --gold-deep: #9c7614;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --border: rgba(212, 175, 55, 0.24);
+      --text: #f8f5ee;
+      --muted: #a6a095;
+      --dim: #736d63;
+      --grad-gold: linear-gradient(135deg, #fce8a6 0%, #d4af37 48%, #9c7614 100%);
+      --grad-btn: linear-gradient(135deg, #e5c158 0%, #b5891b 100%);
+    }
+    html[data-theme="gold"] code {
+      color: #f6dc88;
+      background: rgba(212, 175, 55, 0.14);
+    }
+    html[data-theme="gold"] .ambient-photo {
+      background-image: url('./images/glass-bg-gold.jpg');
+      opacity: 0.56;
+      filter: contrast(1.08) saturate(1.12);
+    }
+    html[data-theme="gold"] .ambient-canvas {
+      background:
+        radial-gradient(circle at 14% 18%, rgba(212, 175, 55, 0.16), transparent 44%),
+        radial-gradient(circle at 86% 24%, rgba(180, 136, 17, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(212, 175, 55, 0.1), transparent 50%),
+        linear-gradient(180deg, rgba(4, 4, 6, 0.52) 0%, rgba(9, 9, 13, 0.64) 50%, rgba(4, 4, 6, 0.68) 100%);
+    }
+    html[data-theme="gold"] .orb-1 { background: #d4af37; opacity: 0.24; }
+    html[data-theme="gold"] .orb-2 { background: #9c7614; opacity: 0.22; }
+    html[data-theme="gold"] .glass {
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(246, 220, 136, 0.18);
+    }
+    html[data-theme="gold"] .nav {
+      background: rgba(10, 10, 14, 0.74);
+      border-color: rgba(212, 175, 55, 0.24);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+    }
+    html[data-theme="gold"] .nav-brand-tag { border-left-color: rgba(212, 175, 55, 0.3); }
+    html[data-theme="gold"] .theme-toggle {
+      background: rgba(212, 175, 55, 0.12);
+      border-color: rgba(212, 175, 55, 0.3);
+    }
+    html[data-theme="gold"] .btn-gold-sm,
+    html[data-theme="gold"] .btn-primary,
+    html[data-theme="gold"] .print-fab {
+      color: #0b0904;
+    }
+    html[data-theme="gold"] .btn-glass {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    html[data-theme="gold"] .kpi-pill,
+    html[data-theme="gold"] .risk-card,
+    html[data-theme="gold"] .channel-card,
+    html[data-theme="gold"] .flow-node {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(212, 175, 55, 0.22);
+    }
+    html[data-theme="gold"] .screen-caption {
+      background: rgba(8, 8, 12, 0.9);
+      border-top-color: rgba(212, 175, 55, 0.16);
+    }
+    html[data-theme="gold"] .phone-bezel {
+      background: linear-gradient(165deg, rgba(22, 20, 16, 0.92), rgba(10, 10, 14, 0.96));
+      border-color: rgba(212, 175, 55, 0.36);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(246, 220, 136, 0.24);
+    }
+    html[data-theme="gold"] .page-section::before {
+      background: url('./images/glass-bg-gold.jpg') center/cover no-repeat;
+      opacity: 0.22;
+      filter: blur(1px) contrast(1.06);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      margin-bottom: 16px;
+    }
+    .eyebrow .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.45; }
+    }
+
+    .serif-gold {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      background: var(--grad-gold);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ─── PAGE 1: HERO + REAL-TIME DASHBOARD ─── */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.25fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero-title {
+      font-size: clamp(36px, 4.4vw, 56px);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .hero-sub {
+      font-size: 15.5px;
+      color: var(--muted);
+      margin-bottom: 26px;
+      max-width: 480px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 26px;
+      border-radius: 12px;
+      font-weight: 700; font-size: 14px;
+      color: #ffffff; text-decoration: none;
+      background: var(--grad-btn);
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.28);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(37, 99, 235, 0.42); }
+
+    .btn-glass {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 600; font-size: 14px;
+      color: var(--gold-light); text-decoration: none;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-glass:hover { border-color: var(--gold); background: rgba(219, 234, 254, 0.85); }
+
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .kpi-pill {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.06);
+    }
+    .kpi-val {
+      font-size: 18px; font-weight: 800;
+      background: var(--grad-gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .kpi-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ─── Real Screenshot Bezel ─── */
+    .screen-bezel {
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      animation: gentleFloat 7s ease-in-out infinite;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .bezel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(8, 8, 12, 0.92);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(212, 175, 55, 0.45); }
+    .dots span:first-child { background: var(--gold-light); }
+    .url-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .live-badge {
+      font-size: 10px; font-weight: 700;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .screen-img-wrap { overflow: hidden; background: #0b0c12; }
+    .screen-img-wrap img {
+      width: 100%; height: auto; display: block;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen-bezel:hover .screen-img-wrap img { transform: scale(1.02); }
+    .screen-caption {
+      padding: 11px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; color: var(--muted);
+      background: rgba(255, 255, 255, 0.92);
+      border-top: 1px solid rgba(59, 130, 246, 0.16);
+    }
+    .screen-caption strong { color: var(--gold-light); }
+
+    /* ─── Section Header ─── */
+    .sec-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 38px;
+    }
+    .sec-title {
+      font-size: clamp(28px, 3.6vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .sec-desc { font-size: 15px; color: var(--muted); }
+
+    /* ─── PAGE 2: AI PAYMENT REMINDER & RISK SEGMENTATION ENGINE ─── */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .ai-seg-panel {
+      border-radius: 22px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .seg-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px;
+    }
+    .seg-header h3 { font-size: 16.5px; font-weight: 700; }
+    .seg-header span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; color: var(--gold-light);
+    }
+
+    .risk-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .risk-card {
+      padding: 16px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+      transition: transform 0.25s;
+    }
+    .risk-card:hover { transform: translateY(-3px); }
+    .risk-card.low { border-color: rgba(16, 185, 129, 0.38); }
+    .risk-card.med { border-color: rgba(245, 158, 11, 0.38); }
+    .risk-card.high { border-color: rgba(244, 63, 94, 0.38); }
+
+    .risk-lbl { font-size: 11.5px; font-weight: 700; margin-bottom: 2px; }
+    .risk-card.low .risk-lbl { color: var(--emerald); }
+    .risk-card.med .risk-lbl { color: var(--amber); }
+    .risk-card.high .risk-lbl { color: var(--rose); }
+
+    .risk-sub { font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+    .risk-pct { font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+    .risk-bar {
+      height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;
+    }
+    .risk-fill { height: 100%; border-radius: 999px; }
+    .low .risk-fill { width: 72%; background: var(--emerald); }
+    .med .risk-fill { width: 45%; background: var(--amber); }
+    .high .risk-fill { width: 18%; background: var(--rose); }
+
+    .ai-bullets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ai-bullet {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .ai-bullet strong { color: var(--gold-light); }
+
+    /* Reminder Channels Panel */
+    .reminder-panel {
+      border-radius: 22px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .channel-card {
+      padding: 16px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .channel-card:hover { transform: translateY(-3px); border-color: var(--gold-light); }
+    .channel-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+    .channel-card h4 { font-size: 13.5px; font-weight: 700; color: var(--gold-light); margin-bottom: 4px; }
+    .channel-card p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+    .reminder-flow {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(212,175,55,0.12), rgba(16,185,129,0.06), rgba(212,175,55,0.12));
+      border: 1px solid rgba(212,175,55,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .rf-step { color: var(--text); }
+    .rf-arrow { color: var(--gold-light); font-weight: 800; }
+
+    /* ─── PAGE 3: LIVE REPORTS SCREEN + AGENT MOBILE APP & DIAGRAM ─── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 26px;
+      align-items: center;
+      margin-bottom: 48px;
+    }
+    .insight-cards { display: flex; flex-direction: column; gap: 12px; }
+    .insight-card {
+      padding: 18px 20px;
+      border-radius: 16px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .insight-card:hover { transform: translateX(4px); border-color: var(--gold); }
+    .insight-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 600;
+      color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .insight-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .insight-card p { font-size: 12.5px; color: var(--muted); }
+
+    .mobile-arch-grid {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .phone-bezel {
+      border-radius: 30px;
+      padding: 12px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(239, 246, 255, 0.96));
+      border: 1.5px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 24px 56px rgba(37, 99, 235, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      display: flex; flex-direction: column; justify-content: space-between;
+      animation: gentleFloat 6s ease-in-out infinite reverse;
+    }
+    .phone-screen-real {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      background: #ffffff;
+    }
+    .phone-screen-real img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .phone-bezel:hover .phone-screen-real img { transform: scale(1.02); }
+    .phone-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .phone-tab {
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .phone-tab.active {
+      background: rgba(212,175,55,0.18);
+      border-color: rgba(212,175,55,0.45);
+      color: var(--gold-light);
+    }
+    .mobile-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .mobile-shot-card {
+      padding: 14px;
+      border-radius: 22px;
+      text-align: center;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .mobile-shot-card:hover { transform: translateY(-4px); border-color: var(--gold-light); }
+    .mobile-shot-card img {
+      width: 100%;
+      max-width: 240px;
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      display: block;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+    .mobile-shot-card h4 { font-size: 13.5px; font-weight: 700; color: var(--gold-light); margin-bottom: 3px; }
+    .mobile-shot-card p { font-size: 11.5px; color: var(--muted); }
+
+    .diagram-panel {
+      border-radius: 22px;
+      padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .diagram-title-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    }
+    .diagram-title-bar h3 { font-size: 16.5px; font-weight: 700; }
+    .diagram-title-bar span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; color: var(--gold-light);
+    }
+
+    .flow-diagram {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .flow-node {
+      padding: 16px 12px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      text-align: center;
+      position: relative;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .flow-node:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.06);
+    }
+    .flow-node:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -13px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold-light); font-weight: 800; font-size: 15px;
+      animation: arrowPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes arrowPulse {
+      0%, 100% { opacity: 0.45; transform: translateY(-50%) translateX(0); }
+      50% { opacity: 1; transform: translateY(-50%) translateX(2px); }
+    }
+    .node-step {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 700; color: var(--gold-light); margin-bottom: 6px;
+    }
+    .node-icon { font-size: 24px; margin-bottom: 6px; display: block; }
+    .node-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .node-desc { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+    .sync-banner {
+      padding: 14px 18px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), rgba(16, 185, 129, 0.06), rgba(212, 175, 55, 0.1));
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .sync-item strong { display: block; font-size: 12px; color: var(--gold-light); margin-bottom: 2px; }
+    .sync-item span { font-size: 11px; color: var(--muted); }
+
+    /* ─── PAGE 4: PRODUCTS + CORPORATE FOOTER ─── */
+    .products-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .prod-card {
+      padding: 18px 15px;
+      border-radius: 16px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .prod-card:hover { transform: translateY(-4px); border-color: var(--gold-light); }
+    .prod-card .icon { font-size: 22px; margin-bottom: 8px; display: block; }
+    .prod-card h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; color: var(--gold-light); }
+    .prod-card p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+    .cta-box {
+      padding: 42px 36px;
+      border-radius: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+    .cta-box h2 { font-size: clamp(26px, 3.5vw, 40px); font-weight: 800; margin-bottom: 10px; }
+    .cta-box p { color: var(--muted); max-width: 580px; margin: 0 auto 24px; font-size: 14.5px; }
+
+    .trust-strip {
+      display: flex; justify-content: center; gap: 24px; flex-wrap: wrap;
+      margin-top: 24px; padding-top: 20px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      font-size: 12px; color: var(--muted);
+    }
+
+    footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      font-size: 12px; color: var(--dim);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .print-fab {
+      position: fixed;
+      bottom: 22px; right: 22px; z-index: 99;
+      padding: 11px 18px;
+      border-radius: 13px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      color: #ffffff; background: var(--grad-btn);
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.32);
+      cursor: pointer;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #f3f8ff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-section { page-break-after: always; padding-top: 32px !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+
+    .gallery-grid.two-up {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .insight-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+    @media (max-width: 980px) {
+      .hero-grid, .ai-grid, .gallery-grid, .gallery-grid.two-up, .insight-strip, .mobile-arch-grid { grid-template-columns: 1fr; gap: 20px; }
+      .phone-bezel { max-width: 330px; width: 100%; margin: 0 auto; }
+      .flow-diagram, .sync-banner, .channel-grid, .risk-cards { grid-template-columns: repeat(2, 1fr); }
+      .products-row { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+      .flow-node::after { display: none; }
+      .nav-links { display: none; }
+      .page-section { padding: 72px 20px 36px; }
+      .page-section:first-of-type { padding-top: 104px; }
+    }
+
+    @media (max-width: 640px) {
+      .nav { top: 10px; width: calc(100% - 20px); padding: 10px 14px; border-radius: 14px; }
+      .nav-brand img { height: 24px; }
+      .nav-brand-tag { display: none; }
+      .btn-gold-sm { padding: 7px 12px; font-size: 11.5px; }
+
+      .page-section { padding: 56px 14px 28px; }
+      .page-section:first-of-type { padding-top: 86px; }
+      .page-section::before { inset: 14px 4px; border-radius: 20px; }
+
+      .hero-title { font-size: clamp(30px, 8.5vw, 40px); }
+      .hero-sub, .sec-desc { font-size: 14px; }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-glass { justify-content: center; width: 100%; padding: 12px 18px; font-size: 13.5px; }
+
+      .flow-diagram, .products-row, .sync-banner, .hero-kpis, .channel-grid, .risk-cards, .ai-bullets, .mobile-trio {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-seg-panel, .reminder-panel, .diagram-panel, .cta-box { padding: 20px 16px; border-radius: 18px; }
+      .seg-header, .diagram-title-bar, .screen-caption, .bezel-bar {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .url-pill { font-size: 10px; padding: 3px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .reminder-flow { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .rf-arrow { display: none; }
+      .trust-strip { flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+
+      footer {
+        flex-direction: column;
+        text-align: center;
+        padding: 18px 14px 74px;
+      }
+      .print-fab { bottom: 14px; right: 14px; padding: 9px 14px; font-size: 11.5px; }
+    }
+
+    /* Prevent horizontal overflow from grid/flex children */
+    .page-section, .glass, .ai-bullet, .seg-header, .diagram-title-bar, .bezel-bar, .screen-caption {
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+    .hero-grid > *, .ai-grid > *, .gallery-grid > *, .mobile-arch-grid > *,
+    .flow-diagram > *, .products-row > *, .sync-banner > *, .channel-grid > *, .risk-cards > *, .ai-bullets > * {
+      min-width: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-photo"></div>
+  <div class="ambient-canvas"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- ─── Floating Glass Nav ─── -->
+  <nav class="nav no-print">
+    <a href="#page-1" class="nav-brand">
+      <img id="navLogo" src="./ecollect-logo-clean.png" alt="eCollect" onerror="this.style.display='none';" />
+      <span class="nav-brand-tag">AI &amp; Cloud Suite</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#page-1">Live Console</a></li>
+      <li><a href="#page-2">AI Reminder Engine</a></li>
+      <li><a href="#page-3">Agent App &amp; Flow</a></li>
+      <li><a href="#page-4">Products</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle" id="themeToggle" title="Switch Brochure Theme">🌙 Gold</button>
+      <a href="https://e.collect.org.in" class="btn-gold-sm">Launch Portal →</a>
+    </div>
+  </nav>
+
+  <!-- ─── PAGE 1: HERO + REAL-TIME DASHBOARD SCREENSHOT ─── -->
+  <section id="page-1" class="page-section">
+    <div class="hero-grid">
+      <div class="reveal visible">
+        <div class="eyebrow"><span class="dot"></span> AI-Based Collection &amp; Reminder Suite</div>
+        <h1 class="hero-title">
+          Sovereign Banking.<br/>
+          <span class="serif-gold">Intelligent</span> Collections.
+        </h1>
+        <p class="hero-sub">
+          An AI-powered loan recovery, automated payment reminder, and real-time Core Banking (CBS) platform uniting your <strong>Branch Web Console</strong> and <strong>Android/iOS Field Agent App</strong>.
+        </p>
+        <div class="cta-row">
+          <a href="#page-2" class="btn-primary">AI Reminder Engine →</a>
+          <a href="#page-3" class="btn-glass">Agent App Flow</a>
+        </div>
+        <div class="hero-kpis">
+          <div class="kpi-pill">
+            <div class="kpi-val">AI Risk</div>
+            <div class="kpi-lbl">Predict &amp; Prioritize</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-val">3 Rails</div>
+            <div class="kpi-lbl">WhatsApp · SMS · Voice</div>
+          </div>
+          <div class="kpi-pill">
+            <div class="kpi-val">CBS Live</div>
+            <div class="kpi-lbl">Cash &amp; Dynamic UPI QR</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Live Dashboard Screenshot -->
+      <div class="screen-bezel glass reveal visible">
+        <div class="bezel-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-pill">e.collect.org.in/dashboard</div>
+          <div class="live-badge">● LIVE CONSOLE</div>
+        </div>
+        <div class="screen-img-wrap">
+          <img src="./images/screen-dashboard.jpg" alt="eCollect Live Branch Admin Dashboard" />
+        </div>
+        <div class="screen-caption">
+          <span><strong>Branch Admin Console</strong> · Disbursed Volume &amp; Clearance Velocity</span>
+          <span>Live Production UI</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PAGE 2: AI PAYMENT REMINDER & DELINQUENCY ENGINE ─── -->
+  <section id="page-2" class="page-section">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><span class="dot"></span> Smarter. Faster. Better.</div>
+      <h2 class="sec-title">AI-Powered <span class="serif-gold">Payment Reminder</span> System</h2>
+      <p class="sec-desc">Predict delinquency before accounts turn into NPAs — automatically segment borrowers and trigger empathetic WhatsApp, SMS, and Voice reminders with instant UPI payment links.</p>
+    </div>
+
+    <div class="ai-grid">
+      <!-- AI Customer Segmentation -->
+      <div class="ai-seg-panel glass reveal">
+        <div>
+          <div class="seg-header">
+            <h3>AI Customer Segmentation</h3>
+            <span>PREDICT · PRIORITIZE · RECOVER</span>
+          </div>
+          <div class="risk-cards">
+            <div class="risk-card low">
+              <div class="risk-lbl">Low Risk</div>
+              <div class="risk-sub">High Likelihood</div>
+              <div class="risk-pct" style="color:var(--emerald);">72%</div>
+              <div class="risk-bar"><div class="risk-fill"></div></div>
+            </div>
+            <div class="risk-card med">
+              <div class="risk-lbl">Medium Risk</div>
+              <div class="risk-sub">Moderate Likelihood</div>
+              <div class="risk-pct" style="color:var(--amber);">45%</div>
+              <div class="risk-bar"><div class="risk-fill"></div></div>
+            </div>
+            <div class="risk-card high">
+              <div class="risk-lbl">High Risk</div>
+              <div class="risk-sub">Priority Recovery</div>
+              <div class="risk-pct" style="color:var(--rose);">18%</div>
+              <div class="risk-bar"><div class="risk-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-bullets">
+          <div class="ai-bullet"><strong>Reduce NPAs:</strong> Early intervention before loans default</div>
+          <div class="ai-bullet"><strong>Geo-Tracked Agents:</strong> Live field tracking &amp; route optimization</div>
+          <div class="ai-bullet"><strong>Due List Sync:</strong> Manual upload or optional CBS API sync</div>
+          <div class="ai-bullet"><strong>Cost Savings:</strong> Zero manual spreadsheets or follow-up waste</div>
+        </div>
+      </div>
+
+      <!-- Automated Reminder Channels -->
+      <div class="reminder-panel glass reveal">
+        <div>
+          <div class="seg-header">
+            <h3>Automated Multi-Channel Reminders</h3>
+            <span>TELINFY · SMS · VI CPAAS VOICE</span>
+          </div>
+          <p style="font-size:13px; color:var(--muted);">
+            Personalized, non-intrusive reminders sent automatically before and after due dates with one-tap UPI payment links.
+          </p>
+
+          <div class="channel-grid">
+            <div class="channel-card">
+              <span class="channel-icon">💬</span>
+              <h4>WhatsApp Alerts</h4>
+              <p>Telinfy WhatsApp due notices with embedded payment link &amp; instant digital receipt.</p>
+            </div>
+            <div class="channel-card">
+              <span class="channel-icon">📩</span>
+              <h4>Automated SMS</h4>
+              <p>Scheduled pre-due &amp; overdue SMS alerts plus instant CBS transaction confirmation.</p>
+            </div>
+            <div class="channel-card">
+              <span class="channel-icon">📞</span>
+              <h4>AI Voice Calls</h4>
+              <p>Vi CPaaS OBD automated voice reminders — upload &amp; play any custom voice recording in any language for empathetic borrower follow-up.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="reminder-flow">
+          <span class="rf-step">1. AI Risk Score</span>
+          <span class="rf-arrow">→</span>
+          <span class="rf-step">2. WhatsApp / SMS / Voice</span>
+          <span class="rf-arrow">→</span>
+          <span class="rf-step">3. Customer Pays UPI Link</span>
+          <span class="rf-arrow">→</span>
+          <span class="rf-step">4. Auto CBS Receipt</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PAGE 3: LIVE REPORTS + AGENT MOBILE APP & SYNC DIAGRAM ─── -->
+  <section id="page-3" class="page-section">
+    <div class="sec-head reveal">
+      <div class="eyebrow"><span class="dot"></span> Field Mobility &amp; Telemetry</div>
+      <h2 class="sec-title">Live Analytics &amp; <span class="serif-gold">Agent Mobile App</span></h2>
+      <p class="sec-desc">Real-time branch intelligence paired with our Android &amp; iOS Agent Mobile App — both synced to CBS on one unified engine.</p>
+    </div>
+
+    <div class="gallery-grid two-up">
+      <div class="screen-bezel glass reveal">
+        <div class="bezel-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-pill">e.collect.org.in/reports</div>
+          <div class="live-badge">● ANALYTICS</div>
+        </div>
+        <div class="screen-img-wrap">
+          <img src="./images/screen-reports.jpg" alt="eCollect Live Settlement Trajectory and Channel Reports" />
+        </div>
+        <div class="screen-caption">
+          <span><strong>Settlement &amp; Throughput</strong> · UPI vs Cash Share &amp; Health Ratios</span>
+          <span>Real-Time DB</span>
+        </div>
+      </div>
+
+      <div class="screen-bezel glass reveal">
+        <div class="bezel-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="url-pill">e.collect.org.in/transactions</div>
+          <div class="live-badge">● AUDIT LEDGER</div>
+        </div>
+        <div class="screen-img-wrap">
+          <img src="./images/screen-transactions.jpg" alt="eCollect Live Transaction History and UTR Audit Ledger" />
+        </div>
+        <div class="screen-caption">
+          <span><strong>Transaction History</strong> · Receipt, UTR, Agent &amp; Date Filters</span>
+          <span>Excel · PDF · CSV</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-strip reveal">
+      <div class="insight-card glass">
+        <div class="insight-tag">01 · Settlement Trajectory</div>
+        <h3>Gross Volume &amp; Exports</h3>
+        <p>Live collection analytics with one-click Excel, PDF, and CSV audit exports.</p>
+      </div>
+      <div class="insight-card glass">
+        <div class="insight-tag">02 · Transaction Audit</div>
+        <h3>UTR, Receipt &amp; Mode Filters</h3>
+        <p>Filter instantly by Success, Pending, Failed, Agent, Date Range, or Product Type.</p>
+      </div>
+      <div class="insight-card glass">
+        <div class="insight-tag">03 · Agent Oversight</div>
+        <h3>Geo-Location &amp; Receipts</h3>
+        <p>Track pending dues, live agent coordinates, and issued borrower receipts.</p>
+      </div>
+    </div>
+
+    <div class="mobile-arch-grid">
+      <!-- Real Agent Mobile App Screen -->
+      <div class="phone-bezel reveal">
+        <div class="phone-screen-real">
+          <img id="agentPhoneImg" src="./images/mobile-collect.jpg" alt="eCollect Agent Mobile App — Collect Payment" />
+        </div>
+        <div class="phone-switcher" id="phoneSwitcher">
+          <button type="button" class="phone-tab" data-src="./images/mobile-home.jpg">Home</button>
+          <button type="button" class="phone-tab active" data-src="./images/mobile-collect.jpg">Collect</button>
+          <button type="button" class="phone-tab" data-src="./images/mobile-profile.jpg">Profile</button>
+        </div>
+      </div>
+
+      <!-- Visual Architecture Diagram -->
+      <div class="diagram-panel glass reveal">
+        <div class="diagram-title-bar">
+          <h3>End-to-End Real-Time Sync Diagram</h3>
+          <span>MOBILE APP ↔ PG ↔ CBS ↔ WEB PORTAL</span>
+        </div>
+
+        <div class="flow-diagram">
+          <div class="flow-node">
+            <div class="node-step">STEP 01</div>
+            <span class="node-icon">📱</span>
+            <div class="node-title">Agent Mobile App</div>
+            <div class="node-desc">Day Begin, KYC update, Loan/RD/SB due list, and Cash or Dynamic UPI QR collection.</div>
+          </div>
+          <div class="flow-node">
+            <div class="node-step">STEP 02</div>
+            <span class="node-icon">⚡</span>
+            <div class="node-title">UPI &amp; PG Gateway</div>
+            <div class="node-desc">Borrower scans QR or reminder link. PG Webhook &amp; status polling verify payment in seconds.</div>
+          </div>
+          <div class="flow-node">
+            <div class="node-step">STEP 03</div>
+            <span class="node-icon">🏦</span>
+            <div class="node-title">Core Banking (CBS)</div>
+            <div class="node-desc">Posts deposit directly to CBS (<code>TRAN_ID</code>) with automatic <code>PENDING_CBS</code> retry safety.</div>
+          </div>
+          <div class="flow-node">
+            <div class="node-step">STEP 04</div>
+            <span class="node-icon">📊</span>
+            <div class="node-title">Live Web Console</div>
+            <div class="node-desc">Branch Dashboards, Agent Commissions, and EOD Settlements update instantaneously.</div>
+          </div>
+        </div>
+
+        <div class="sync-banner">
+          <div class="sync-item">
+            <strong>🔐 Day Begin / EOD Gate</strong>
+            <span>Mandatory shift control reconciles every mobile collection at branch EOD.</span>
+          </div>
+          <div class="sync-item">
+            <strong>📲 Instant Receipts</strong>
+            <span>Automated WhatsApp &amp; SMS receipts issued on spot for every borrower.</span>
+          </div>
+          <div class="sync-item">
+            <strong>🛡️ Zero-Leak Security</strong>
+            <span>Merchant-scoped JWT + OTP auth isolates branches, agents, and ledgers.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real Mobile App 3-Screen Showcase -->
+    <div class="mobile-trio reveal">
+      <div class="mobile-shot-card glass">
+        <img src="./images/mobile-home.jpg" alt="Agent Mobile App Home & Collection Summary" />
+        <h4>Agent Home &amp; Live Summary</h4>
+        <p>Live monthly totals, RD / Loan / SB counts &amp; collection activity trend.</p>
+      </div>
+      <div class="mobile-shot-card glass">
+        <img src="./images/mobile-collect.jpg" alt="Agent Mobile App Collect Payment Methods" />
+        <h4>QR Code · Payment Link · Cash</h4>
+        <p>Collect instantly via Dynamic UPI QR, secure link, or cash entry.</p>
+      </div>
+      <div class="mobile-shot-card glass">
+        <img src="./images/mobile-profile.jpg" alt="Agent Mobile App Profile & Enabled Services" />
+        <h4>Verified Profile &amp; Services</h4>
+        <p>Merchant-linked agent ID with live RD &amp; SB / Daily Deposit access.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PAGE 4: PRODUCTS + CORPORATE FOOTER ─── -->
+  <section id="page-4" class="page-section" style="padding-bottom: 36px;">
+    <div class="products-row reveal">
+      <div class="prod-card glass">
+        <span class="icon">🏦</span>
+        <h4>RD Deposits</h4>
+        <p>Recurring deposit instalments with live CBS updates.</p>
+      </div>
+      <div class="prod-card glass">
+        <span class="icon">💳</span>
+        <h4>Loan EMI</h4>
+        <p>AI risk scoring, NPA buckets &amp; instant clearing.</p>
+      </div>
+      <div class="prod-card glass">
+        <span class="icon">💰</span>
+        <h4>SB / Daily Deposit</h4>
+        <p>Cash &amp; Dynamic UPI QR both posting live to CBS.</p>
+      </div>
+      <div class="prod-card glass">
+        <span class="icon">📈</span>
+        <h4>Fixed Deposit</h4>
+        <p>FD tracking, maturity alerts &amp; renewal workflows.</p>
+      </div>
+      <div class="prod-card glass">
+        <span class="icon">🪙</span>
+        <h4>RDCL Recovery</h4>
+        <p>Closed-loan recovery queues assigned per agent.</p>
+      </div>
+    </div>
+
+    <div class="cta-box glass reveal">
+      <div class="eyebrow"><span class="dot"></span> E-Collect Fintech Private Limited · Est. 2016</div>
+      <h2>Higher Collections. <span class="serif-gold">Reduced Overdues.</span></h2>
+      <p>Empower your cooperative bank or NBFC with AI-driven payment reminders, Android/iOS Agent Mobile App, and real-time CBS integration.</p>
+      <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+        <a href="https://e.collect.org.in" class="btn-primary">Launch Live Portal →</a>
+        <button type="button" class="btn-glass" onclick="window.print()">🖨️ Save Classic PDF</button>
+      </div>
+      <div class="trust-strip">
+        <span>🏢 Anvin Corporate House, Vyttila, Kochi – 682 019</span>
+        <span>📞 +91 8921773503</span>
+        <span>✉️ support@collect.org.in</span>
+        <span>🌐 collect.org.in · e.collect.org.in</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 E-Collect Fintech Private Limited · Smart Payment Solutions</div>
+    <div>AI-Powered Collection &amp; Reminder Suite</div>
+  </footer>
+
+  <button type="button" class="print-fab no-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    const phoneSwitcher = document.getElementById('phoneSwitcher');
+    const agentPhoneImg = document.getElementById('agentPhoneImg');
+    if (phoneSwitcher && agentPhoneImg) {
+      phoneSwitcher.addEventListener('click', (e) => {
+        const btn = e.target.closest('.phone-tab');
+        if (!btn) return;
+        phoneSwitcher.querySelectorAll('.phone-tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        agentPhoneImg.src = btn.dataset.src;
+      });
+    }
+
+    // Live Theme Switcher (White & Light Blue <-> Golden Black)
+    const themeToggle = document.getElementById('themeToggle');
+    const navLogo = document.getElementById('navLogo');
+    const applyTheme = (theme) => {
+      if (theme === 'gold') {
+        document.documentElement.setAttribute('data-theme', 'gold');
+        if (themeToggle) themeToggle.textContent = '☀️ Light Blue';
+        if (navLogo) navLogo.src = './ecollect-logo-dark-clean.png';
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        if (themeToggle) themeToggle.textContent = '🌙 Gold';
+        if (navLogo) navLogo.src = './ecollect-logo-clean.png';
+      }
+      try { localStorage.setItem('ecollect_brochure_theme', theme); } catch (e) {}
+    };
+
+    try {
+      const saved = localStorage.getItem('ecollect_brochure_theme');
+      if (saved === 'gold') applyTheme('gold');
+    } catch (e) {}
+
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const isGold = document.documentElement.getAttribute('data-theme') === 'gold';
+        applyTheme(isGold ? 'blue' : 'gold');
+      });
+    }
+  </script>
+</body>
+</html>

@@ -594,6 +594,14 @@ export const accountApi = {
         });
     }
 
+    if (prod === 'RDCL') {
+      return api.get('/Branch/fetch-rdcl-customers', { params: enrichedParams })
+        .catch(() => api.get('/Branch/fetch-rd-customers', { params: enrichedParams }))
+        .catch(() => api.get('/Customer/fetch-rd-customers', { params: enrichedParams }))
+        .catch(() => api.get('/Account/get-all', { params: enrichedParams }))
+        .catch(() => api.get('/Account', { params: enrichedParams }));
+    }
+
     return api.get('/Branch/fetch-rd-customers', { params: enrichedParams })
       .catch(() => api.get('/Customer/fetch-rd-customers', { params: enrichedParams }))
       .catch(() => api.get('/Account/get-all', { params: enrichedParams }))
@@ -1185,85 +1193,18 @@ export const walletApi = {
     Call: 0.90         // Rs. 0.90 per automated IVR Voice Call
   },
 
-  getStorageKey: (mId) => `merchant_credits_wallet_${mId || 1}`,
-  getLedgerKey: (mId) => `merchant_credits_ledger_${mId || 1}`,
-
-  getBalance: async (merchantId = 1) => {
-    console.log('💳 walletApi.getBalance called for merchant:', merchantId);
-    try {
-      return await api.get(`/Wallet/balance?merchantId=${merchantId}`);
-    } catch {
-      const key = walletApi.getStorageKey(merchantId);
-      const stored = localStorage.getItem(key);
-      const initialWallet = {
-        merchantId: Number(merchantId),
-        balance: 750.00, // Default opening credit Rs. 750.00
-        currency: 'INR',
-        lowBalanceThreshold: 100.00,
-        rates: walletApi.RATES,
-        totalRecharged: 1000.00,
-        totalSpent: 250.00,
-        lastRechargedAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString()
-      };
-      const wallet = stored ? JSON.parse(stored) : initialWallet;
-      if (!stored) localStorage.setItem(key, JSON.stringify(wallet));
-
-      return { data: { success: true, data: wallet } };
-    }
+  getBalance: (merchantId) => {
+    const query = merchantId ? `?merchantId=${merchantId}` : '';
+    return api.get(`/Wallet/balance${query}`);
   },
 
-  topUp: async ({ merchantId = 1, amount, paymentMethod = 'UPI', referenceId = null }) => {
-    console.log('💳 walletApi.topUp called with:', { merchantId, amount, paymentMethod });
+  topUp: ({ merchantId, amount, paymentMethod = 'UPI', referenceId = null }) => {
     const topUpAmount = Number(amount || 0);
-    if (topUpAmount <= 0) throw new Error('Invalid top-up amount');
-
-    try {
-      return await api.post('/Wallet/topup', { merchantId, amount: topUpAmount, paymentMethod, referenceId });
-    } catch {
-      const key = walletApi.getStorageKey(merchantId);
-      const currentRes = await walletApi.getBalance(merchantId);
-      const current = currentRes.data.data;
-
-      const newBalance = Number((current.balance + topUpAmount).toFixed(2));
-      const updatedWallet = {
-        ...current,
-        balance: newBalance,
-        totalRecharged: Number(((current.totalRecharged || 0) + topUpAmount).toFixed(2)),
-        lastRechargedAt: new Date().toISOString()
-      };
-      localStorage.setItem(key, JSON.stringify(updatedWallet));
-
-      // Append to Ledger
-      const ledgerKey = walletApi.getLedgerKey(merchantId);
-      const prevLedger = JSON.parse(localStorage.getItem(ledgerKey) || '[]');
-      const refCode = referenceId || `TXN-WAL-${Date.now().toString().slice(-6)}`;
-      const newTxn = {
-        id: `txn_${Date.now()}`,
-        referenceId: refCode,
-        type: 'TOPUP',
-        channel: paymentMethod,
-        recipientCount: 0,
-        ratePerUnit: 0,
-        amount: topUpAmount,
-        closingBalance: newBalance,
-        notes: `Wallet Recharge of ₹${topUpAmount.toLocaleString('en-IN')} via ${paymentMethod}`,
-        status: 'SUCCESS',
-        createdAt: new Date().toISOString()
-      };
-      localStorage.setItem(ledgerKey, JSON.stringify([newTxn, ...prevLedger]));
-
-      return {
-        data: {
-          success: true,
-          message: `Wallet recharged successfully with ₹${topUpAmount.toLocaleString('en-IN')}!`,
-          data: { wallet: updatedWallet, transaction: newTxn }
-        }
-      };
-    }
+    if (topUpAmount <= 0) return Promise.reject(new Error('Invalid top-up amount'));
+    return api.post('/Wallet/topup', { merchantId, amount: topUpAmount, paymentMethod, referenceId });
   },
 
-  deductCredits: async ({ merchantId = 1, channel = 'WhatsApp,SMS', recipientCount = 1, notes = '' }) => {
-    console.log('💳 walletApi.deductCredits called with:', { merchantId, channel, recipientCount });
+  deductCredits: ({ merchantId, channel = 'WhatsApp,SMS', recipientCount = 1, notes = '', branchCode = null }) => {
     const count = Math.max(1, Number(recipientCount || 1));
     const channels = channel.split(',').map(c => c.trim().toLowerCase());
 
@@ -1271,156 +1212,24 @@ export const walletApi = {
     if (channels.includes('sms')) unitCost += walletApi.RATES.SMS;
     if (channels.includes('whatsapp')) unitCost += walletApi.RATES.WhatsApp;
     if (channels.includes('call')) unitCost += walletApi.RATES.Call;
-    if (unitCost === 0) unitCost = walletApi.RATES.SMS + walletApi.RATES.WhatsApp; // default
+    if (unitCost === 0) unitCost = walletApi.RATES.SMS + walletApi.RATES.WhatsApp;
 
     const totalCost = Number((unitCost * count).toFixed(2));
-
-    try {
-      return await api.post('/Wallet/deduct', { merchantId, channel, recipientCount: count, amount: totalCost, notes });
-    } catch {
-      const key = walletApi.getStorageKey(merchantId);
-      const currentRes = await walletApi.getBalance(merchantId);
-      const current = currentRes.data.data;
-
-      if (current.balance < totalCost) {
-        return {
-          data: {
-            success: false,
-            isInsufficient: true,
-            requiredAmount: totalCost,
-            availableBalance: current.balance,
-            message: `Insufficient communication credits (Required: ₹${totalCost}, Available: ₹${current.balance}). Please top up wallet.`
-          }
-        };
-      }
-
-      const newBalance = Number((current.balance - totalCost).toFixed(2));
-      const updatedWallet = {
-        ...current,
-        balance: newBalance,
-        totalSpent: Number(((current.totalSpent || 0) + totalCost).toFixed(2))
-      };
-      localStorage.setItem(key, JSON.stringify(updatedWallet));
-
-      // Append to Ledger
-      const ledgerKey = walletApi.getLedgerKey(merchantId);
-      const prevLedger = JSON.parse(localStorage.getItem(ledgerKey) || '[]');
-      const newTxn = {
-        id: `txn_${Date.now()}`,
-        referenceId: `REM-DED-${Date.now().toString().slice(-6)}`,
-        type: 'DEDUCTION',
-        channel: channel,
-        recipientCount: count,
-        ratePerUnit: unitCost,
-        amount: totalCost,
-        closingBalance: newBalance,
-        notes: notes || `Dispatched ${count} notices via ${channel}`,
-        status: 'SUCCESS',
-        createdAt: new Date().toISOString()
-      };
-      localStorage.setItem(ledgerKey, JSON.stringify([newTxn, ...prevLedger]));
-
-      return {
-        data: {
-          success: true,
-          deductedAmount: totalCost,
-          remainingBalance: newBalance,
-          transaction: newTxn,
-          message: `Deducted ₹${totalCost} for ${count} message dispatches.`
-        }
-      };
-    }
+    return api.post('/Wallet/deduct', { merchantId, channel, recipientCount: count, amount: totalCost, notes, branchCode });
   },
 
-  getTransactions: async (merchantId = 1, limit = 50) => {
-    console.log('💳 walletApi.getTransactions called for merchant:', merchantId);
-    try {
-      return await api.get(`/Wallet/transactions?merchantId=${merchantId}&limit=${limit}`);
-    } catch {
-      const ledgerKey = walletApi.getLedgerKey(merchantId);
-      const stored = localStorage.getItem(ledgerKey);
-      if (stored) {
-        return { data: { success: true, data: JSON.parse(stored) } };
-      }
-
-      // Initial realistic default ledger records
-      const defaultLedger = [
-        {
-          id: 'txn_init_01',
-          referenceId: 'TXN-WAL-998822',
-          type: 'TOPUP',
-          channel: 'UPI',
-          recipientCount: 0,
-          ratePerUnit: 0,
-          amount: 1000.00,
-          closingBalance: 1000.00,
-          notes: 'Initial Communication Credits Allocation (Welcome Credit)',
-          status: 'SUCCESS',
-          createdAt: new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString()
-        },
-        {
-          id: 'txn_init_02',
-          referenceId: 'REM-DED-102941',
-          type: 'DEDUCTION',
-          channel: 'WhatsApp,SMS',
-          recipientCount: 8,
-          ratePerUnit: 0.65,
-          amount: 5.20,
-          closingBalance: 994.80,
-          notes: 'Dispatched morning advance reminder notices (8 accounts)',
-          status: 'SUCCESS',
-          createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString()
-        },
-        {
-          id: 'txn_init_03',
-          referenceId: 'REM-DED-104928',
-          type: 'DEDUCTION',
-          channel: 'SMS,Call',
-          recipientCount: 4,
-          ratePerUnit: 1.10,
-          amount: 4.40,
-          closingBalance: 750.00,
-          notes: 'High-risk overdue escalation notices (4 accounts)',
-          status: 'SUCCESS',
-          createdAt: new Date(Date.now() - 1 * 24 * 3600 * 1000).toISOString()
-        }
-      ];
-
-      localStorage.setItem(ledgerKey, JSON.stringify(defaultLedger));
-      return { data: { success: true, data: defaultLedger } };
-    }
+  getTransactions: (merchantId, limit = 50) => {
+    const mQuery = merchantId ? `merchantId=${merchantId}&` : '';
+    return api.get(`/Wallet/transactions?${mQuery}limit=${limit}`);
   },
 
-  getBranches: async (merchantId = 1) => {
-    console.log('🏢 walletApi.getBranches called for merchant:', merchantId);
-    try {
-      return await api.get(`/Wallet/branches?merchantId=${merchantId}`);
-    } catch {
-      const stored = localStorage.getItem(`merchant_branch_allocations_${merchantId}`);
-      if (stored) {
-        return { data: { success: true, data: JSON.parse(stored) } };
-      }
-      const defaultBranches = [
-        { merchantId, branchCode: '01', branchName: 'Mumbai Central Regional Branch', allocatedCredits: 500, dailyLimit: 100, usedCredits: 35.50, enableWhatsApp: true, enableSms: true, enableCall: false, status: 'Active' },
-        { merchantId, branchCode: '02', branchName: 'Navi Mumbai Retail Clearing Hub', allocatedCredits: 500, dailyLimit: 100, usedCredits: 18.20, enableWhatsApp: true, enableSms: true, enableCall: false, status: 'Active' },
-        { merchantId, branchCode: '03', branchName: 'Pune Commercial Ledger Division', allocatedCredits: 500, dailyLimit: 100, usedCredits: 42.00, enableWhatsApp: true, enableSms: true, enableCall: false, status: 'Active' }
-      ];
-      localStorage.setItem(`merchant_branch_allocations_${merchantId}`, JSON.stringify(defaultBranches));
-      return { data: { success: true, data: defaultBranches } };
-    }
+  getBranches: (merchantId) => {
+    const query = merchantId ? `?merchantId=${merchantId}` : '';
+    return api.get(`/Wallet/branches${query}`);
   },
 
-  saveBranchQuota: async ({ merchantId = 1, branchCode, allocatedCredits = 500, dailyLimit = 100, enableWhatsApp = true, enableSms = true, enableCall = false, status = 'Active' }) => {
-    console.log('🏢 walletApi.saveBranchQuota called with:', { merchantId, branchCode, allocatedCredits });
-    try {
-      return await api.post('/Wallet/branch-quota', { merchantId, branchCode, allocatedCredits, dailyLimit, enableWhatsApp, enableSms, enableCall, status });
-    } catch {
-      const key = `merchant_branch_allocations_${merchantId}`;
-      const prev = JSON.parse(localStorage.getItem(key) || '[]');
-      const updated = Array.isArray(prev) ? prev.map(b => b.branchCode === branchCode ? { ...b, allocatedCredits, dailyLimit, enableWhatsApp, enableSms, enableCall, status } : b) : [];
-      localStorage.setItem(key, JSON.stringify(updated));
-      return { data: { success: true, message: `Branch ${branchCode} quota saved successfully.`, data: { branchCode, allocatedCredits } } };
-    }
+  saveBranchQuota: ({ merchantId, branchCode, allocatedCredits = 500, dailyLimit = 100, enableWhatsApp = true, enableSms = true, enableCall = false, status = 'Active' }) => {
+    return api.post('/Wallet/branch-quota', { merchantId, branchCode, allocatedCredits, dailyLimit, enableWhatsApp, enableSms, enableCall, status });
   }
 };
 

@@ -16,8 +16,9 @@ import BranchDashboard from './pages/dashboards/BranchDashboard';
 import AgentDashboard from './pages/dashboards/AgentDashboard';
 import CustomerDashboard from './pages/dashboards/CustomerDashboard';
 
-// NOTIFICATIONS
+// NOTIFICATIONS & WALLET
 import Notifications from './pages/notifications/Notifications';
+import CommunicationWallet from './pages/wallet/CommunicationWallet';
 
 // AUTH
 import Login from './pages/auth/Login';
@@ -468,6 +469,14 @@ function App() {
             element={
               <ProtectedRoute requireNonIntegrated={true}>
                 <DelinquencyBuckets />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/wallet" 
+            element={
+              <ProtectedRoute requireNonIntegrated={true}>
+                <CommunicationWallet />
               </ProtectedRoute>
             } 
           />

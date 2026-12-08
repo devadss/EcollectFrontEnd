@@ -2216,8 +2216,8 @@ const Accounts = () => {
         branchCode: String(bCode),
         Branch_Code: String(bCode),
         userBranchCode: String(bCode),
-        Cust_Name: 'string',
-        cust_name: 'string',
+        Cust_Name: '',
+        cust_name: '',
         PageNumber: 1,
         pageNumber: 1,
         PageSize: 100,
@@ -2264,7 +2264,7 @@ const Accounts = () => {
             const val = root[key];
             if (Array.isArray(val) && val.length > 0) {
               if (typeof val[0] === 'object' && val[0] !== null) {
-                if (val[0].Cust_Id || val[0].Cust_Name || val[0].CustName || val[0].cust_name || val[0].Ln_GlobalAccNo || val[0].ln_GlobalAccNo || val[0].Dep_GlobalAccNo || val[0].dep_GlobalAccNo || val[0].Loan_AccNo || val[0].LoanAccNo || val[0].accountNumber || val[0].accountNo || val[0].Acc_No || val[0].AccNo || val[0].name || val[0].GlobalAccNo || val[0].globalAccNo) {
+                if (val[0].Cust_Id || val[0].Cust_Name || val[0].CustName || val[0].cust_name || val[0].Ln_GlobalAccNo || val[0].ln_GlobalAccNo || val[0].Dep_GlobalAccNo || val[0].dep_GlobalAccNo || val[0].RDCL_GlobalAccNo || val[0].rdcl_GlobalAccNo || val[0].Loan_AccNo || val[0].LoanAccNo || val[0].accountNumber || val[0].accountNo || val[0].Acc_No || val[0].AccNo || val[0].name || val[0].GlobalAccNo || val[0].globalAccNo) {
                   return val;
                 }
               }
@@ -2345,12 +2345,19 @@ const Accounts = () => {
             (item.productType || item.ProductType || item.collectionType || item.CollectionType || item.accountType || item.AccountType || item.Sch_Name || item.sch_name || '').toString().toUpperCase().includes('DAILY') ||
             (item.productType || item.ProductType || item.collectionType || item.CollectionType || '').toString().toUpperCase() === 'DD';
           const isFd = (item.productType || item.collectionType || item.accountType || '').toString().toUpperCase().includes('FD');
-          const isRdcl = (item.productType || item.collectionType || item.accountType || '').toString().toUpperCase().includes('RDCL');
+          const isRdcl =
+            !!item.RDCL_GlobalAccNo ||
+            !!item.rdcl_GlobalAccNo ||
+            (item.productType || item.ProductType || item.collectionType || item.CollectionType || item.accountType || item.AccountType || item.Sch_Name || item.sch_name || '').toString().toUpperCase().includes('RDCL');
 
           const detectedType = isLoan ? 'LOAN' : isSb ? 'SB' : isFd ? 'FD' : isRdcl ? 'RDCL' : 'RD';
 
           // Extract exact Account / Loan Number directly from API without adding artificial 'LN' or 'RD' prefixes
           const rawAccCandidate = 
+            item.RDCL_GlobalAccNo ??
+            item.rdcl_GlobalAccNo ??
+            item.RDCLGlobalAccNo ??
+            item.rdclGlobalAccNo ??
             item.Ln_GlobalAccNo ??
             item.ln_GlobalAccNo ??
             item.LN_GLOBALACCNO ??
