@@ -276,7 +276,6 @@ const Sidebar = ({
         { section: 'Overview', items: [{ label: 'Dashboard', path: '/dashboard' }] },
         {
           section: 'Collections', items: [
-            { label: 'Accounts & Collections', path: '/accounts' },
             { label: 'Daily Due List', path: '/due-list' },
             { label: 'Delinquency Buckets', path: '/buckets' },
             { label: 'Communication Wallet', path: '/wallet' },
