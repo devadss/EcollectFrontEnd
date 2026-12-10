@@ -245,6 +245,31 @@ const Agents = () => {
     });
   };
 
+  const handleToggleStatus = (id, name, currentIsActive) => {
+    const actionLabel = currentIsActive ? 'Deactivate' : 'Activate';
+    showConfirm({
+      title: `${actionLabel} Field Agent`,
+      message: currentIsActive
+        ? `Are you sure you want to deactivate agent "${name || id}"? They will not be able to log in or post collections.`
+        : `Are you sure you want to activate agent "${name || id}"?`,
+      confirmText: `Yes, ${actionLabel}`,
+      type: currentIsActive ? 'warning' : 'success',
+      onConfirm: async () => {
+        try {
+          await agentApi.toggleStatus(id);
+          showSuccess(
+            `Agent "${name || id}" has been ${currentIsActive ? 'deactivated' : 'activated'} successfully.`,
+            `Agent ${currentIsActive ? 'Deactivated' : 'Activated'}`
+          );
+          loadData();
+        } catch (err) {
+          console.error('Error toggling agent status:', err);
+          showError(err?.response?.data?.message || 'Failed to update agent status', 'Operation Failed');
+        }
+      }
+    });
+  };
+
   const handleDelete = (id, name) => {
     showConfirm({
       title: 'Delete Field Representative',
@@ -583,6 +608,19 @@ const Agents = () => {
                               ✕ Reject
                             </button>
                           </div>
+                        ) : isSoftwareAdmin ? (
+                          <div style={{ display: 'flex', gap: '6px', width: '100%', marginBottom: '4px' }}>
+                            <button
+                              onClick={() => handleToggleStatus(agent.id, agent.name, agent.isActive)}
+                              style={
+                                agent.isActive
+                                  ? { flex: 1, background: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.35)', borderRadius: '8px', padding: '7px 12px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }
+                                  : { flex: 1, background: '#059669', color: '#fff', border: 'none', borderRadius: '8px', padding: '7px 12px', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }
+                              }
+                            >
+                              {agent.isActive ? '⏸ Deactivate Agent' : '✓ Activate Agent'}
+                            </button>
+                          </div>
                         ) : null}
 
                         <button 
@@ -695,6 +733,19 @@ const Agents = () => {
                                   ✕
                                 </button>
                               </>
+                            )}
+                            {isSoftwareAdmin && !isPending && (
+                              <button
+                                onClick={() => handleToggleStatus(agent.id, agent.name, agent.isActive)}
+                                style={
+                                  agent.isActive
+                                    ? { background: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.35)', borderRadius: '6px', padding: '5px 10px', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }
+                                    : { background: '#059669', color: '#fff', border: 'none', borderRadius: '6px', padding: '5px 10px', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }
+                                }
+                                title={agent.isActive ? 'Deactivate Agent' : 'Activate Agent'}
+                              >
+                                {agent.isActive ? '⏸ Deactivate' : '✓ Activate'}
+                              </button>
                             )}
                             <button className="table-action-btn is-view" onClick={() => navigate(`/agents/${agent.id}`)} title="View Agent">
                               <AgentIcons.Eye />

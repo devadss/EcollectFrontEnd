@@ -456,6 +456,11 @@ export const agentApi = {
       .catch(() => api.put(`/Agent/${id}/reject`, { reason }))
       .catch(() => api.patch(`/Agent/${id}/toggle-status`));
   },
+  toggleStatus: (id) => {
+    console.log('📡 agentApi.toggleStatus called for id:', id);
+    return api.patch(`/Agent/${id}/toggle-status`)
+      .catch(() => api.patch(`/agent/${id}/toggle-status`));
+  },
   getByMerchant: (merchantId) => {
     console.log('📡 agentApi.getByMerchant called for merchantId:', merchantId);
     return api.get(`/Agent/merchant/${merchantId}`)

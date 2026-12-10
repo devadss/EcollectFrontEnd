@@ -82,6 +82,16 @@ const AgentDetails = () => {
   const isSoftwareAdmin = (normRole.includes('software') || normRole.includes('superadmin') || normRole === 'admin') && !normRole.includes('merchant') && !normRole.includes('branch') && !normRole.includes('agent');
   const canEdit = isSoftwareAdmin || isMerchantUser;
 
+  const handleToggleStatus = async () => {
+    try {
+      await agentApi.toggleStatus(id);
+      setAgent(prev => (prev ? { ...prev, isActive: !prev.isActive } : prev));
+    } catch (err) {
+      console.error('Error toggling agent status:', err);
+      setError(err?.response?.data?.message || 'Failed to update agent status');
+    }
+  };
+
   return (
     <DashboardLayout role={rawRole}>
       <div className="agent-details-page">
@@ -92,6 +102,19 @@ const AgentDetails = () => {
           </div>
           <div className="header-actions">
             <button className="btn-outline" onClick={() => navigate('/agents')}>← Back</button>
+            {isSoftwareAdmin && (
+              <button
+                className="btn-outline"
+                onClick={handleToggleStatus}
+                style={
+                  agent.isActive
+                    ? { color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.45)' }
+                    : { background: '#059669', color: '#fff', borderColor: '#059669' }
+                }
+              >
+                {agent.isActive ? '⏸ Deactivate Agent' : '✓ Activate Agent'}
+              </button>
+            )}
             {canEdit && (
               <button className="btn-primary" onClick={() => navigate(`/agents/edit/${id}`)}>✏️ Edit Agent</button>
             )}
