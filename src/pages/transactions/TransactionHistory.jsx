@@ -430,6 +430,31 @@ const TransactionHistory = () => {
       if (filter.agentId && filter.agentId !== 'ALL') {
         queryParams.agentId = filter.agentId;
       }
+      if (filter.dateFrom) {
+        const [y, m, d] = filter.dateFrom.split('-').map(Number);
+        if (y && m && d) {
+          queryParams.DateFrom = new Date(y, m - 1, d, 0, 0, 0, 0).toISOString();
+        }
+      }
+      if (filter.dateTo) {
+        const [y, m, d] = filter.dateTo.split('-').map(Number);
+        if (y && m && d) {
+          queryParams.DateTo = new Date(y, m - 1, d, 23, 59, 59, 999).toISOString();
+        }
+      }
+
+      const hasServerFilters = Boolean(
+        filter.dateFrom ||
+        filter.dateTo ||
+        (filter.agentId && filter.agentId !== 'ALL') ||
+        (filter.branchId && filter.branchId !== 'ALL') ||
+        (filter.search && filter.search.trim()) ||
+        (filter.statusTab && filter.statusTab.toUpperCase() !== 'ALL') ||
+        (filter.paymentMode && filter.paymentMode.toUpperCase() !== 'ALL')
+      );
+      if (hasServerFilters) {
+        queryParams.PageSize = 5000;
+      }
 
       let res = await transactionApi.getAll(queryParams).catch(() => null);
       let listData = res?.data?.data || res?.data?.items || res?.data?.result || res?.data || [];
@@ -468,7 +493,7 @@ const TransactionHistory = () => {
       console.error('Error fetching transactions:', err);
       setTransactions([]);
     }
-  }, [activeMerchantId, isBranchUser, branchSelfId, filter.branchId, filter.agentId, filter.search, filter.statusTab, filter.paymentMode, branches]);
+  }, [activeMerchantId, isBranchUser, branchSelfId, filter.branchId, filter.agentId, filter.search, filter.statusTab, filter.paymentMode, filter.dateFrom, filter.dateTo, branches]);
 
   const loadDashboardData = useCallback(async () => {
     try {
