@@ -427,19 +427,18 @@ const TransactionHistory = () => {
       } else if (filter.branchId && filter.branchId !== 'ALL') {
         queryParams.branchId = filter.branchId;
       }
-      if (filter.agentId && filter.agentId !== 'ALL') {
-        queryParams.agentId = filter.agentId;
-      }
       if (filter.dateFrom) {
         const [y, m, d] = filter.dateFrom.split('-').map(Number);
         if (y && m && d) {
-          queryParams.DateFrom = new Date(y, m - 1, d, 0, 0, 0, 0).toISOString();
+          // Widen by 1 day before so UTC/IST server timezone differences never clip early-morning rows;
+          // exact local day filtering is enforced client-side in matchesDate.
+          queryParams.DateFrom = new Date(y, m - 1, d - 1, 0, 0, 0, 0).toISOString();
         }
       }
       if (filter.dateTo) {
         const [y, m, d] = filter.dateTo.split('-').map(Number);
         if (y && m && d) {
-          queryParams.DateTo = new Date(y, m - 1, d, 23, 59, 59, 999).toISOString();
+          queryParams.DateTo = new Date(y, m - 1, d + 1, 23, 59, 59, 999).toISOString();
         }
       }
 
