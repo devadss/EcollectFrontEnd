@@ -457,6 +457,37 @@ const TransactionHistory = () => {
 
       let res = await transactionApi.getAll(queryParams).catch(() => null);
       let listData = res?.data?.data || res?.data?.items || res?.data?.result || res?.data || [];
+      if (!Array.isArray(listData)) listData = [];
+
+      // If backend capped PageSize at 500 while filters are active, fetch additional pages
+      if (hasServerFilters && listData.length === 500) {
+        const extraRows = [...listData];
+        for (let nextPage = 2; nextPage <= 10; nextPage++) {
+          const pageRes = await transactionApi.getAll({ ...queryParams, Page: nextPage, page: nextPage, PageSize: 500, pageSize: 500 }).catch(() => null);
+          const pageRows = pageRes?.data?.data || pageRes?.data?.items || pageRes?.data?.result || pageRes?.data || [];
+          if (!Array.isArray(pageRows) || pageRows.length === 0) break;
+          extraRows.push(...pageRows);
+          if (pageRows.length < 500) break;
+        }
+        listData = extraRows;
+      }
+
+      // If an agent is specifically selected, also fetch /Transaction/agent/{agentId} directly and merge
+      // so all rows for that agent are included even if a generic endpoint capped/filtered them out.
+      if (filter.agentId && filter.agentId !== 'ALL') {
+        const aRes = await transactionApi.getByAgent(filter.agentId).catch(() => null);
+        const aList = aRes?.data?.data || aRes?.data?.items || aRes?.data?.result || aRes?.data || [];
+        if (Array.isArray(aList) && aList.length > 0) {
+          const byKey = new Map();
+          const addRow = (row) => {
+            const key = String(row?.id ?? row?.Id ?? row?.orderId ?? row?.OrderId ?? row?.transactionId ?? row?.TransactionId ?? Math.random());
+            if (!byKey.has(key)) byKey.set(key, row);
+          };
+          listData.forEach(addRow);
+          aList.forEach(addRow);
+          listData = Array.from(byKey.values());
+        }
+      }
 
       // Fallback for merchant users if generic list returned empty
       if ((!Array.isArray(listData) || listData.length === 0) && activeMerchantId && activeMerchantId !== 'ALL') {
