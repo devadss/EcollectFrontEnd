@@ -180,6 +180,16 @@ const formatTxFilterParams = (params = {}) => {
     clean.AgentId = Number(p.agentId);
     clean.agentId = Number(p.agentId);
   }
+  const rawDateFrom = p.DateFrom || p.dateFrom || '';
+  if (rawDateFrom) {
+    clean.DateFrom = rawDateFrom;
+    clean.dateFrom = rawDateFrom;
+  }
+  const rawDateTo = p.DateTo || p.dateTo || '';
+  if (rawDateTo) {
+    clean.DateTo = rawDateTo;
+    clean.dateTo = rawDateTo;
+  }
 
   const page = Number(p.page || p.Page || 1);
   const pageSize = Number(p.pageSize || p.PageSize || p.count || 500);
