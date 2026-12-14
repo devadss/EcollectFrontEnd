@@ -146,7 +146,9 @@ const AddBranch = () => {
   const isMerchantUser = normRole.includes('merchant');
   const isSoftwareAdmin = (normRole.includes('software') || normRole.includes('superadmin') || normRole === 'admin') && !normRole.includes('merchant') && !normRole.includes('branch') && !normRole.includes('agent');
 
-  const currentMerchantId = authUser?.merchantId || authUser?.MerchantId || localStorage.getItem('merchantId') || (isMerchantUser ? (authUser?.merchantId || authUser?.MerchantId || authUser?.id) : null);
+  const currentMerchantId = isSoftwareAdmin
+    ? null
+    : (authUser?.merchantId || authUser?.MerchantId || localStorage.getItem('merchantId') || (isMerchantUser ? authUser?.id : null));
 
   const [formData, setFormData] = useState({
     name: '',
@@ -233,6 +235,11 @@ const AddBranch = () => {
     }
   }, [formData.merchantId, branchOptions.length]);
 
+  const fetchBranchListRef = useRef(fetchBranchList);
+  useEffect(() => {
+    fetchBranchListRef.current = fetchBranchList;
+  }, [fetchBranchList]);
+
   // Initial page initialization
   useEffect(() => {
     let isMounted = true;
@@ -310,7 +317,7 @@ const AddBranch = () => {
             setIntegrationStatus(status);
             const isLive = String(status).toUpperCase() === 'Y' || String(status).toUpperCase() === 'YES' || status === true;
             if (isLive) {
-              fetchBranchList(targetMid, true);
+              fetchBranchListRef.current(targetMid, true);
             }
           }
         }
@@ -324,7 +331,7 @@ const AddBranch = () => {
     return () => {
       isMounted = false;
     };
-  }, [id, isEdit, isSoftwareAdmin, navigate, currentMerchantId, fetchBranchList, showWarning]);
+  }, [id, isEdit, isSoftwareAdmin, navigate, currentMerchantId, showWarning]);
 
   // Handle Merchant Selection & Sync Integration Mode Dynamically
   const handleMerchantChange = (e) => {
@@ -348,7 +355,8 @@ const AddBranch = () => {
 
     setIntegrationStatus(mStatus);
 
-    if ((mStatus === 'Y' || mStatus === 'Yes') && !isEdit) {
+    const isLive = String(mStatus).toUpperCase() === 'Y' || String(mStatus).toUpperCase() === 'YES' || mStatus === true;
+    if (isLive && !isEdit) {
       fetchBranchList(selectedMid, true);
     } else {
       setBranchOptions([]);
