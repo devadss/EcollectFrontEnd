@@ -215,6 +215,17 @@ const SettlementDetails = () => {
         }
       }
 
+      // Guard against wrong-batch rows if PG /v2/getsettlementdetails returned transactions from other settlements
+      if (id && items.length > 0) {
+        const hasSettlementIdField = items.some(it => (it?.settlement_id ?? it?.SettlementId ?? it?.settlementId) != null);
+        if (hasSettlementIdField) {
+          items = items.filter(it => {
+            const itemSid = it?.settlement_id ?? it?.SettlementId ?? it?.settlementId;
+            return itemSid != null && String(itemSid).trim() === String(id).trim();
+          });
+        }
+      }
+
       const first = (items && items.length > 0) ? items[0] : (directSettlement || {});
 
       // Determine Merchant ID
@@ -283,7 +294,10 @@ const SettlementDetails = () => {
 
       const accountHolderName = first.account_name || first.accountHolder || first.account_holder_name || directSettlement?.accountHolder || merch?.accountHolder || merch?.merchantName || merchantDisplayName;
 
-      const bankRefNum = first.bank_reference || first.bankRef || first.bank_ref || first.utr || directSettlement?.bankRef || directSettlement?.bank_reference || directSettlement?.utr || 'NA';
+      const bankRefNum =
+        (directSettlement?.bankRef && directSettlement.bankRef !== 'NA' ? directSettlement.bankRef : null) ||
+        first.bank_reference || first.bankRef || first.bank_ref || first.utr ||
+        directSettlement?.bank_reference || directSettlement?.utr || 'NA';
 
       if (items.length > 0) {
         setTransactions(items.filter(it => it.transaction_id || it.order_id || it.id));
@@ -298,7 +312,7 @@ const SettlementDetails = () => {
         tax: totalTax,
         netAmount: totalReimbursed > 0 ? totalReimbursed : (totalGross > 0 ? (totalGross - totalTdr - totalTax) : 0),
         status: (first.completed === 'y' || first.completed === true || String(first.status || directSettlement?.status).toLowerCase() === 'completed' || String(first.status || directSettlement?.status).toLowerCase() === 'success') ? 'Completed' : 'Pending',
-        date: first.settlement_datetime || first.date || directSettlement?.date || new Date().toISOString(),
+        date: first.settlement_datetime || first.SettlementDateTime || first.settlement_date || first.date || directSettlement?.date || new Date().toISOString(),
         bankRef: bankRefNum,
         utr: first.bank_reference ? `UTR${first.bank_reference}` : (directSettlement?.utr || (bankRefNum !== 'NA' ? (String(bankRefNum).startsWith('UTR') ? bankRefNum : `UTR${bankRefNum}`) : 'NA')),
         bankName: dynamicBankName || 'Partner Bank',
