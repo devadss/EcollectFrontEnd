@@ -834,15 +834,19 @@ export const settlementApi = {
       .catch(() => api.get('/Settlement/details', { params }));
   },
   getById: (id, params = {}) => {
-    console.log('📡 settlementApi.getById called for id:', id);
+    console.log('📡 settlementApi.getById called for id:', id, params);
     const numericId = parseInt(id, 10);
+    const safeParams = typeof params === 'object' && params !== null ? params : {};
+    const mid = safeParams.merchantId || safeParams.MerchantId || safeParams.merchant_id;
+    const numericMid = mid && mid !== 'ALL' && !isNaN(Number(mid)) ? Number(mid) : undefined;
     const payload = {
       settlement_id: !isNaN(numericId) ? numericId : undefined,
       transaction_id: isNaN(numericId) ? String(id) : undefined,
-      ...(typeof params === 'object' ? params : {})
+      ...(numericMid ? { merchantId: numericMid, MerchantId: numericMid, merchant_id: numericMid } : {}),
+      ...safeParams
     };
     return api.post('/Payment/settlement-details', payload)
-      .catch(() => api.get('/Payment/settlement-details', { params: { settlementId: id } }))
+      .catch(() => api.get('/Payment/settlement-details', { params: { settlementId: id, ...(numericMid ? { merchantId: numericMid } : {}) } }))
       .catch(() => api.get(`/settlement/${id}`));
   },
   export: () => {
