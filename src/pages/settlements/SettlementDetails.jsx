@@ -153,8 +153,25 @@ const SettlementDetails = () => {
       let items = [];
       let rawData = null;
 
+      // Resolve merchantId so /Payment/settlement-details always uses the right merchant's PG API key
+      const storedMerchantId = (() => {
+        try {
+          const rawUser = JSON.parse(localStorage.getItem('auth_user') || localStorage.getItem('user') || '{}');
+          return localStorage.getItem('merchantId') || rawUser?.merchantId || rawUser?.MerchantId || null;
+        } catch {
+          return localStorage.getItem('merchantId') || null;
+        }
+      })();
+      const rawTargetMid =
+        directSettlement?.merchantId ||
+        directSettlement?.merchant_id ||
+        (selectedMerchantId && selectedMerchantId !== 'ALL' ? selectedMerchantId : null) ||
+        storedMerchantId;
+      const targetMidNum = rawTargetMid && !isNaN(Number(rawTargetMid)) ? Number(rawTargetMid) : null;
+      const detailParams = targetMidNum ? { merchantId: targetMidNum, merchant_id: targetMidNum } : {};
+
       try {
-        const res = await settlementApi.getById(id);
+        const res = await settlementApi.getById(id, detailParams);
         rawData = res?.data?.data || res?.data;
 
         if (Array.isArray(rawData)) {
@@ -171,7 +188,7 @@ const SettlementDetails = () => {
       // If items is empty or lacks bank info, try to find in settlementApi.getAll
       if ((!items || items.length === 0 || (!items[0]?.bank_name && !items[0]?.bankName)) && !directSettlement) {
         try {
-          const listRes = await settlementApi.getAll();
+          const listRes = await settlementApi.getAll(detailParams);
           const listData = listRes?.data?.data || listRes?.data || [];
           if (Array.isArray(listData)) {
             const found = listData.find(s => String(s.settlement_id || s.id) === String(id));
@@ -184,6 +201,17 @@ const SettlementDetails = () => {
           }
         } catch (e) {
           console.warn('Fallback settlement list lookup error:', e);
+        }
+      }
+
+      // Guard against mixed-merchant rows if items include merchant_id / merchantId
+      if (targetMidNum && items.length > 0) {
+        const scopedItems = items.filter(it => {
+          const itemMid = it?.merchant_id ?? it?.merchantId ?? it?.MerchantId;
+          return itemMid == null || String(itemMid) === String(targetMidNum);
+        });
+        if (scopedItems.length > 0) {
+          items = scopedItems;
         }
       }
 
