@@ -1229,7 +1229,7 @@ const TransactionHistory = () => {
                 })}
               </select>
 
-              {/* Payment Mode Filter (Only CASH and UPI) */}
+              {/* Payment Mode Filter */}
               <select
                 value={filter.paymentMode}
                 onChange={(e) => setFilter(prev => ({ ...prev, paymentMode: e.target.value }))}
@@ -1239,6 +1239,7 @@ const TransactionHistory = () => {
                 <option value="">💳 All Payment Modes</option>
                 <option value="CASH">💵 CASH</option>
                 <option value="UPI">⚡ UPI</option>
+                <option value="TRANSFER">🏦 TRANSFER</option>
               </select>
 
               {/* Collection Type Filter (Dynamic from backend) */}
