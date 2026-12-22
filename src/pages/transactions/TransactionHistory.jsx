@@ -121,7 +121,14 @@ export const normalizeTransaction = (t) => {
     receiptNumber: t.vendorPostTransId || t.VendorPostTransId || t.vendor_post_trans_id || t.vendorPostTransID || t.vendor_post_transid || t.receiptNumber || t.ReceiptNumber || '',
     amount: txAmount,
     status: resolvedStatus,
-    paymentMode: (t.paymentMode || t.PaymentMode || t.paymentMethod || t.PaymentMethod || t.method || t.Method || t.paymentChannel || t.PaymentChannel || t.mode || 'UPI').toString().toUpperCase(),
+    paymentMode: (() => {
+      const rawMode = (t.paymentMode || t.PaymentMode || '').toString().toUpperCase().trim();
+      const rawChannel = (t.paymentChannel || t.PaymentChannel || t.paymentMethod || t.PaymentMethod || t.method || t.Method || t.mode || '').toString().toUpperCase().trim();
+      const productNames = new Set(['RD', 'RDCL', 'LOAN', 'SB', 'DD', 'DAILY_DEPOSIT', 'SAVINGS']);
+      if (rawMode && !productNames.has(rawMode)) return rawMode;
+      if (rawChannel && !productNames.has(rawChannel)) return rawChannel;
+      return rawMode || rawChannel || 'UPI';
+    })(),
     collectionType: (t.collectionType || t.CollectionType || t.udf5 || t.Udf5 || t.product || t.Product || 'RD').toString().toUpperCase(),
     merchantId: t.merchantId ?? t.MerchantId ?? t.merchant_id ?? t.mid,
     merchantName: t.merchantName || t.MerchantName || t.merchant || t.Merchant || '',
@@ -247,6 +254,7 @@ const TransactionHistory = () => {
   const rawRole = (localStorage.getItem('userRole') || localStorage.getItem('user_role') || localStorage.getItem('role') || user?.role || 'softwareadmin').toLowerCase().trim();
   const isBranchUser = rawRole.includes('branch') && !rawRole.includes('merchant');
   const isMerchantUser = rawRole.includes('merchant');
+  const isAgentUser = rawRole.includes('agent') && !isBranchUser && !isMerchantUser;
   const branchSelfId = user?.branchId || user?.BranchId || user?.branch_id || localStorage.getItem('branchId');
 
   // Global Merchant Scoping
@@ -408,16 +416,6 @@ const TransactionHistory = () => {
       if (filter.search && filter.search.trim() && filter.search.trim().toUpperCase() !== 'ALL') {
         queryParams.Search = filter.search.trim();
       }
-      if (filter.statusTab && filter.statusTab.toUpperCase() !== 'ALL') {
-        queryParams.Status = filter.statusTab;
-      }
-      if (filter.paymentMode && filter.paymentMode.toUpperCase() !== 'ALL') {
-        queryParams.PaymentMode = filter.paymentMode;
-      }
-      if (filter.branchId && filter.branchId !== 'ALL') {
-        const bCode = branches.find(b => String(b.id) === String(filter.branchId))?.code;
-        if (bCode) queryParams.BankCode = bCode;
-      }
       if (activeMerchantId && activeMerchantId !== 'ALL') {
         queryParams.merchantId = activeMerchantId;
         queryParams.MerchantId = activeMerchantId;
@@ -489,7 +487,15 @@ const TransactionHistory = () => {
         }
       }
 
-      // Fallback for merchant users if generic list returned empty
+      // Fallback by branch / merchant if generic list returned empty
+      if ((!Array.isArray(listData) || listData.length === 0) && (isBranchUser ? branchSelfId : filter.branchId)) {
+        const targetBid = isBranchUser ? branchSelfId : filter.branchId;
+        const bRes = await transactionApi.getByBranch(targetBid).catch(() => null);
+        const bList = bRes?.data?.data || bRes?.data?.items || bRes?.data?.result || bRes?.data || [];
+        if (Array.isArray(bList) && bList.length > 0) {
+          listData = bList;
+        }
+      }
       if ((!Array.isArray(listData) || listData.length === 0) && activeMerchantId && activeMerchantId !== 'ALL') {
         const mRes = await transactionApi.getByMerchant(activeMerchantId).catch(() => null);
         const mList = mRes?.data?.data || mRes?.data?.items || mRes?.data?.result || mRes?.data || [];
@@ -523,7 +529,7 @@ const TransactionHistory = () => {
       console.error('Error fetching transactions:', err);
       setTransactions([]);
     }
-  }, [activeMerchantId, isBranchUser, branchSelfId, filter.branchId, filter.agentId, filter.search, filter.statusTab, filter.paymentMode, filter.dateFrom, filter.dateTo, branches]);
+  }, [activeMerchantId, isBranchUser, branchSelfId, filter.branchId, filter.agentId, filter.search, filter.dateFrom, filter.dateTo]);
 
   const loadDashboardData = useCallback(async () => {
     try {
@@ -574,7 +580,7 @@ const TransactionHistory = () => {
 
       const matchesCollectionType = !filter.collectionType || t.collectionType === filter.collectionType.toUpperCase();
 
-      const matchesMerchant = (isBranchUser || isMerchantUser)
+      const matchesMerchant = (isBranchUser || isMerchantUser || isAgentUser)
         ? true
         : (!activeMerchantId || activeMerchantId === 'ALL'
             ? true
@@ -603,10 +609,10 @@ const TransactionHistory = () => {
 
       let matchesStatusTab = true;
       const statusLower = (t.status || '').toLowerCase();
-      if (filter.statusTab === 'SUCCESS') matchesStatusTab = statusLower === 'success' || statusLower === 'completed';
+      if (filter.statusTab === 'SUCCESS') matchesStatusTab = statusLower === 'success' || statusLower === 'completed' || statusLower === 'paid';
       if (filter.statusTab === 'PENDING') matchesStatusTab = statusLower === 'pending' || statusLower === 'processing';
       if (filter.statusTab === 'FAILED') matchesStatusTab = statusLower === 'failed' || statusLower === 'declined' || statusLower === 'rejected';
-      if (filter.statusTab === 'CANCELLED') matchesStatusTab = statusLower === 'cancelled' || statusLower === 'cancel' || statusLower === 'aborted';
+      if (filter.statusTab === 'CANCELLED') matchesStatusTab = statusLower === 'cancelled' || statusLower === 'cancel' || statusLower === 'aborted' || statusLower === 'initiated' || statusLower === 'timeout';
 
       let matchesDate = true;
       if (filter.dateFrom || filter.dateTo) {
@@ -633,7 +639,7 @@ const TransactionHistory = () => {
 
       return matchesSearch && matchesMode && matchesCollectionType && matchesMerchant && matchesBranch && matchesAgent && matchesStatusTab && matchesDate;
     });
-  }, [transactions, filter, activeMerchantId, selectedMerchant, branches, agents, branchSelfId, isBranchUser, isMerchantUser]);
+  }, [transactions, filter, activeMerchantId, selectedMerchant, branches, agents, branchSelfId, isBranchUser, isMerchantUser, isAgentUser]);
 
   // Statistics (Excluding pending QR creations & failed attempts from Gross Volume)
   const stats = useMemo(() => {
@@ -1185,7 +1191,7 @@ const TransactionHistory = () => {
               )}
 
               {/* Branch Filter - Only shown for Merchant & Software Admin Logins */}
-              {!isBranchUser && (
+              {!isBranchUser && !isAgentUser && (
                 <select
                   value={filter.branchId}
                   onChange={(e) => {
@@ -1209,25 +1215,27 @@ const TransactionHistory = () => {
                 </select>
               )}
 
-              {/* Agent Filter */}
-              <select
-                value={filter.agentId}
-                onChange={(e) => setFilter(prev => ({ ...prev, agentId: e.target.value }))}
-                className="tx-mode-select"
-                style={{ minWidth: '160px' }}
-              >
-                <option value="">👤 All Field Agents ({availableAgents.length})</option>
-                {availableAgents.map((a) => {
-                  const aId = a.id || a.agentId;
-                  const aName = a.agentName || a.fullName || a.name || `Agent #${aId}`;
-                  const aCode = a.agentCode || a.code ? ` (${a.agentCode || a.code})` : '';
-                  return (
-                    <option key={aId} value={aId}>
-                      👤 {aName}{aCode}
-                    </option>
-                  );
-                })}
-              </select>
+              {/* Agent Filter - Hidden for Agent self-view */}
+              {!isAgentUser && (
+                <select
+                  value={filter.agentId}
+                  onChange={(e) => setFilter(prev => ({ ...prev, agentId: e.target.value }))}
+                  className="tx-mode-select"
+                  style={{ minWidth: '160px' }}
+                >
+                  <option value="">👤 All Field Agents ({availableAgents.length})</option>
+                  {availableAgents.map((a) => {
+                    const aId = a.id || a.agentId;
+                    const aName = a.agentName || a.fullName || a.name || `Agent #${aId}`;
+                    const aCode = a.agentCode || a.code ? ` (${a.agentCode || a.code})` : '';
+                    return (
+                      <option key={aId} value={aId}>
+                        👤 {aName}{aCode}
+                      </option>
+                    );
+                  })}
+                </select>
+              )}
 
               {/* Payment Mode Filter */}
               <select
