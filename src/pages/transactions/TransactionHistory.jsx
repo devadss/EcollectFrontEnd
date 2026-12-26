@@ -282,16 +282,19 @@ const TransactionHistory = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
 
-  const [filter, setFilter] = useState({
-    search: '',
-    statusTab: 'ALL', // 'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED'
-    paymentMode: '', // '' | 'CASH' | 'UPI'
-    collectionType: '', // '' | 'RD' | 'RDCL' | 'LOAN' | etc.
-    datePeriod: 'ALL', // 'ALL' | 'TODAY' | 'LAST_WEEK' | 'LAST_MONTH' | 'CUSTOM'
-    branchId: isBranchUser && branchSelfId ? branchSelfId : '',
-    agentId: '',
-    dateFrom: '',
-    dateTo: '',
+  const [filter, setFilter] = useState(() => {
+    const todayStr = formatLocalDate(new Date());
+    return {
+      search: '',
+      statusTab: 'SUCCESS', // 'ALL' | 'SUCCESS' | 'PENDING' | 'FAILED' | 'CANCELLED'
+      paymentMode: '', // '' | 'CASH' | 'UPI' | 'TRANSFER'
+      collectionType: '', // '' | 'RD' | 'RDCL' | 'LOAN' | etc.
+      datePeriod: 'TODAY', // 'ALL' | 'TODAY' | 'LAST_WEEK' | 'LAST_MONTH' | 'CUSTOM'
+      branchId: isBranchUser && branchSelfId ? branchSelfId : '',
+      agentId: '',
+      dateFrom: todayStr,
+      dateTo: todayStr,
+    };
   });
 
   // Dynamic distinct Collection Types extracted from transactions & standard types
