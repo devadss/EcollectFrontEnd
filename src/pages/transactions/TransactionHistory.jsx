@@ -451,25 +451,43 @@ const TransactionHistory = () => {
         (filter.statusTab && filter.statusTab.toUpperCase() !== 'ALL') ||
         (filter.paymentMode && filter.paymentMode.toUpperCase() !== 'ALL')
       );
-      if (hasServerFilters || isSoftwareAdmin) {
-        queryParams.PageSize = 5000;
-      }
+      const requestedPageSize = (hasServerFilters || isSoftwareAdmin) ? 5000 : 500;
+      queryParams.PageSize = requestedPageSize;
 
       let res = await transactionApi.getAll(queryParams).catch(() => null);
       let listData = res?.data?.data || res?.data?.items || res?.data?.result || res?.data || [];
       if (!Array.isArray(listData)) listData = [];
 
-      // If backend capped PageSize at 500 while filters are active, fetch additional pages
-      if (hasServerFilters && listData.length === 500) {
+      // Keep fetching pages whenever the backend returns a full page (500 cap or 5000 cap)
+      const batchSize = listData.length === 500 ? 500 : (listData.length === requestedPageSize ? requestedPageSize : 0);
+      if (batchSize > 0) {
         const extraRows = [...listData];
-        for (let nextPage = 2; nextPage <= 10; nextPage++) {
-          const pageRes = await transactionApi.getAll({ ...queryParams, Page: nextPage, page: nextPage, PageSize: 500, pageSize: 500 }).catch(() => null);
+        for (let nextPage = 2; nextPage <= 20; nextPage++) {
+          const pageRes = await transactionApi.getAll({ ...queryParams, Page: nextPage, page: nextPage, PageSize: batchSize, pageSize: batchSize }).catch(() => null);
           const pageRows = pageRes?.data?.data || pageRes?.data?.items || pageRes?.data?.result || pageRes?.data || [];
           if (!Array.isArray(pageRows) || pageRows.length === 0) break;
           extraRows.push(...pageRows);
-          if (pageRows.length < 500) break;
+          if (pageRows.length < batchSize) break;
         }
         listData = extraRows;
+      }
+
+      // If a specific PaymentMode (e.g. UPI / CASH / TRANSFER) is selected, also query the backend
+      // directly with PaymentMode so high-volume other modes never push older matching rows past the page limit.
+      if (filter.paymentMode && filter.paymentMode.toUpperCase() !== 'ALL') {
+        const modeVal = filter.paymentMode.toUpperCase();
+        const modeRes = await transactionApi.getAll({ ...queryParams, PaymentMode: modeVal, Page: 1, PageSize: 5000 }).catch(() => null);
+        const modeRows = modeRes?.data?.data || modeRes?.data?.items || modeRes?.data?.result || modeRes?.data || [];
+        if (Array.isArray(modeRows) && modeRows.length > 0) {
+          const byKey = new Map();
+          const addRow = (row) => {
+            const key = String(row?.id ?? row?.Id ?? row?.orderId ?? row?.OrderId ?? row?.transactionId ?? row?.TransactionId ?? Math.random());
+            if (!byKey.has(key)) byKey.set(key, row);
+          };
+          listData.forEach(addRow);
+          modeRows.forEach(addRow);
+          listData = Array.from(byKey.values());
+        }
       }
 
       // If an agent is specifically selected, also fetch /Transaction/agent/{agentId} directly and merge
