@@ -125,9 +125,11 @@ export const normalizeTransaction = (t) => {
       const rawMode = (t.paymentMode || t.PaymentMode || '').toString().toUpperCase().trim();
       const rawChannel = (t.paymentChannel || t.PaymentChannel || t.paymentMethod || t.PaymentMethod || t.method || t.Method || t.mode || '').toString().toUpperCase().trim();
       const productNames = new Set(['RD', 'RDCL', 'LOAN', 'SB', 'DD', 'DAILY_DEPOSIT', 'SAVINGS']);
-      if (rawMode && !productNames.has(rawMode)) return rawMode;
-      if (rawChannel && !productNames.has(rawChannel)) return rawChannel;
-      return rawMode || rawChannel || 'UPI';
+      const candidate = (rawMode && !productNames.has(rawMode))
+        ? rawMode
+        : ((rawChannel && !productNames.has(rawChannel)) ? rawChannel : (rawMode || rawChannel || 'UPI'));
+      if (candidate === 'QR' || candidate === 'UPI_QR' || candidate === 'UPIQR') return 'UPI';
+      return candidate;
     })(),
     collectionType: (t.collectionType || t.CollectionType || t.udf5 || t.Udf5 || t.product || t.Product || 'RD').toString().toUpperCase(),
     merchantId: t.merchantId ?? t.MerchantId ?? t.merchant_id ?? t.mid,
@@ -449,7 +451,7 @@ const TransactionHistory = () => {
         (filter.statusTab && filter.statusTab.toUpperCase() !== 'ALL') ||
         (filter.paymentMode && filter.paymentMode.toUpperCase() !== 'ALL')
       );
-      if (hasServerFilters) {
+      if (hasServerFilters || isSoftwareAdmin) {
         queryParams.PageSize = 5000;
       }
 
@@ -529,7 +531,7 @@ const TransactionHistory = () => {
       console.error('Error fetching transactions:', err);
       setTransactions([]);
     }
-  }, [activeMerchantId, isBranchUser, branchSelfId, filter.branchId, filter.agentId, filter.search, filter.dateFrom, filter.dateTo]);
+  }, [activeMerchantId, isBranchUser, isSoftwareAdmin, branchSelfId, filter.branchId, filter.agentId, filter.search, filter.dateFrom, filter.dateTo, filter.paymentMode]);
 
   const loadDashboardData = useCallback(async () => {
     try {
@@ -576,7 +578,12 @@ const TransactionHistory = () => {
         (t.agentName || '').toLowerCase().includes(q) ||
         (t.customer || '').toLowerCase().includes(q);
 
-      const matchesMode = !filter.paymentMode || t.paymentMode === filter.paymentMode.toUpperCase();
+      const modeFilter = (filter.paymentMode || '').toUpperCase();
+      const matchesMode = !modeFilter || (
+        modeFilter === 'UPI'
+          ? (t.paymentMode === 'UPI' || t.paymentMode === 'QR' || t.paymentMode === 'UPI_QR' || String(t.paymentChannel || '').toUpperCase().includes('UPI'))
+          : t.paymentMode === modeFilter
+      );
 
       const matchesCollectionType = !filter.collectionType || t.collectionType === filter.collectionType.toUpperCase();
 
