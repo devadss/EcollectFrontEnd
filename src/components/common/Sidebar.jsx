@@ -474,10 +474,11 @@ const Sidebar = ({
 
   // Compute menu items & strictly enforce: Settlements and Refunds menus ONLY for Merchant and Software Admin
   const isMerchant = normUserRole.includes('merchant');
-  const isSoftwareAdmin = normUserRole.includes('admin') || normUserRole.includes('software');
+  const isBranchOrBank = normUserRole.includes('branch') || normUserRole.includes('bank');
+  const isSoftwareAdmin = !isMerchant && !isBranchOrBank && (normUserRole.includes('admin') || normUserRole.includes('software'));
   const isMerchantOrAdmin =
     normUserRole.includes('merchant') ||
-    normUserRole.includes('admin') ||
+    isSoftwareAdmin ||
     normUserRole === 'softwareadmin';
 
   // Integration Status check (Model Y = Integrated CBS, Model N = Standalone Ledger)
@@ -498,11 +499,19 @@ const Sidebar = ({
         return false;
       }
 
+      // Accounts & Collections is only for Branch / Bank roles (never Software Admin or Merchant)
+      const isAccountsMenu =
+        p.includes('/accounts') || l.includes('accounts & collections') || l === 'accounts';
+      if (isAccountsMenu && (isSoftwareAdmin || isMerchant)) {
+        return false;
+      }
+
       // Collections (Due List, Delinquency Buckets) are required ONLY for Branch / Agent operational roles in Standalone Model (Status: N).
       // They are strictly hidden for Software Admin, Merchant, and Integrated CBS Mode (Status: Y).
       const isCollectionMenu =
         p.includes('due-list') || l.includes('due list') ||
-        p.includes('bucket') || l.includes('bucket');
+        p.includes('bucket') || l.includes('bucket') ||
+        (sec.section || '').toLowerCase() === 'collections';
       if (isCollectionMenu && (isSoftwareAdmin || isMerchant || isIntegrated)) {
         return false;
       }
