@@ -209,9 +209,9 @@ const Commission = () => {
 
   // Filter States
   const [selectedPaymentMode, setSelectedPaymentMode] = useState('UPI'); // Default 'UPI' since commission is active on UPI
-  const [statusTab, setStatusTab] = useState('ALL'); // 'ALL' | 'PAID' | 'PENDING'
+  const [statusTab, setStatusTab] = useState('PAID'); // 'PAID' | 'PENDING' | 'FAILED' | 'ALL'
   const [searchQuery, setSearchQuery] = useState('');
-  const [dateFilter, setDateFilter] = useState('ALL'); // 'ALL' | 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'CUSTOM'
+  const [dateFilter, setDateFilter] = useState('TODAY'); // 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'ALL' | 'CUSTOM'
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
 
@@ -219,12 +219,64 @@ const Commission = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  const formatLocalYMD = (d) => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
   // Load Real Backend Data
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
+      const txParams = { pageSize: 5000, PageSize: 5000, page: 1, Page: 1 };
+
+      const hasMerchant =
+        selectedMerchantId &&
+        selectedMerchantId !== 'ALL' &&
+        selectedMerchantId !== 'undefined' &&
+        selectedMerchantId !== 'null';
+      if (hasMerchant) {
+        txParams.merchantId = selectedMerchantId;
+        txParams.MerchantId = selectedMerchantId;
+      }
+
+      const now = new Date();
+      if (dateFilter === 'TODAY') {
+        const fromD = new Date(now);
+        fromD.setDate(fromD.getDate() - 1);
+        const toD = new Date(now);
+        toD.setDate(toD.getDate() + 1);
+        txParams.DateFrom = formatLocalYMD(fromD);
+        txParams.DateTo = formatLocalYMD(toD);
+      } else if (dateFilter === 'LAST_7_DAYS') {
+        const fromD = new Date(now);
+        fromD.setDate(fromD.getDate() - 8);
+        const toD = new Date(now);
+        toD.setDate(toD.getDate() + 1);
+        txParams.DateFrom = formatLocalYMD(fromD);
+        txParams.DateTo = formatLocalYMD(toD);
+      } else if (dateFilter === 'LAST_30_DAYS') {
+        const fromD = new Date(now);
+        fromD.setDate(fromD.getDate() - 31);
+        const toD = new Date(now);
+        toD.setDate(toD.getDate() + 1);
+        txParams.DateFrom = formatLocalYMD(fromD);
+        txParams.DateTo = formatLocalYMD(toD);
+      } else if (dateFilter === 'CUSTOM') {
+        if (customStartDate) {
+          const fromD = new Date(customStartDate);
+          fromD.setDate(fromD.getDate() - 1);
+          txParams.DateFrom = formatLocalYMD(fromD);
+        }
+        if (customEndDate) {
+          const toD = new Date(customEndDate);
+          toD.setDate(toD.getDate() + 1);
+          txParams.DateTo = formatLocalYMD(toD);
+        }
+      }
+
       const [txRes, merchRes, configRes, commRes] = await Promise.allSettled([
-        transactionApi.getHistory({ count: 500, pageSize: 500 }),
+        transactionApi.getHistory(txParams),
         merchantApi.getAll(),
         merchantApi.getAllMerchantConfig ? merchantApi.getAllMerchantConfig() : Promise.resolve(null),
         commissionApi.getAll ? commissionApi.getAll() : Promise.resolve(null)
@@ -234,6 +286,18 @@ const Commission = () => {
       if (txRes.status === 'fulfilled') {
         const d = txRes.value?.data?.data || txRes.value?.data;
         if (Array.isArray(d)) rawTxList = d;
+
+        // Fetch remaining pages if 5000 limit reached
+        let pageNum = 2;
+        let lastBatchLen = rawTxList.length;
+        while (lastBatchLen >= 5000 && pageNum <= 10) {
+          const nextRes = await transactionApi.getHistory({ ...txParams, page: pageNum, Page: pageNum });
+          const nextData = nextRes?.data?.data || nextRes?.data;
+          if (!Array.isArray(nextData) || nextData.length === 0) break;
+          rawTxList = rawTxList.concat(nextData);
+          lastBatchLen = nextData.length;
+          pageNum++;
+        }
       }
 
       let rawMerchants = [];
@@ -305,8 +369,17 @@ const Commission = () => {
           settlementPercentage: 0.65
         };
 
-        const paymentModeNorm = String(t.paymentMode || t.mode || t.payment_mode || t.payment_channel || 'UPI').trim().toUpperCase();
-        const isUpi = paymentModeNorm.includes('UPI');
+        const modeStr = String(t.paymentMode || t.mode || t.payment_mode || '').trim().toUpperCase();
+        const chanStr = String(t.paymentChannel || t.payment_channel || '').trim().toUpperCase();
+        const isCashOrTransfer = modeStr === 'CASH' || chanStr === 'CASH' || modeStr === 'TRANSFER' || chanStr === 'TRANSFER';
+        const isUpi = !isCashOrTransfer && (
+          modeStr.includes('UPI') ||
+          chanStr.includes('UPI') ||
+          modeStr.includes('QR') ||
+          chanStr.includes('QR') ||
+          ['RDCL', 'RD', 'LOAN', 'SB', 'DD', 'FD'].includes(modeStr) ||
+          (!modeStr && !chanStr)
+        );
         const grossAmount = Number(t.amount || t.gross_transaction_amount || t.sale_amount || t.amountNum || 0);
 
         // Extract rates from transaction if provided directly by backend, else use merchant rates
@@ -355,12 +428,13 @@ const Commission = () => {
           : Number((grossAmount - totalTdrDeducted).toFixed(2));
 
         const resolvedSt = resolveTransactionStatus(t);
-        let statusNorm = 'Paid';
-        if (resolvedSt === 'CANCELLED') statusNorm = 'Cancelled';
-        else if (resolvedSt === 'PENDING') statusNorm = 'Pending';
+        let statusNorm = 'Pending';
+        if (resolvedSt === 'SUCCESS') statusNorm = 'Paid';
+        else if (resolvedSt === 'CANCELLED') statusNorm = 'Cancelled';
         else if (resolvedSt === 'FAILED') statusNorm = 'Failed';
+        else if (resolvedSt === 'PENDING') statusNorm = 'Pending';
 
-        const rawDate = t.transactionDate || t.createdAt || t.date || t.transDate || new Date().toISOString();
+        const rawDate = t.createdAt || t.transactionDate || t.date || t.transDate || new Date().toISOString();
         const dateObj = new Date(rawDate);
 
         return {
@@ -370,9 +444,9 @@ const Commission = () => {
           merchantId: rawMid,
           merchantName: merchInfo.name,
           agentName: t.agentName || t.agent || 'Direct Branch',
-          agentCode: t.agentCode || 'AG-DEL-101',
+          agentCode: t.agentCode || '',
           customer: t.customerName || t.customer_name || t.customer || 'Standard Customer',
-          paymentMode: isUpi ? 'UPI' : 'CASH',
+          paymentMode: isUpi ? 'UPI' : (modeStr === 'TRANSFER' || chanStr === 'TRANSFER' ? 'TRANSFER' : 'CASH'),
           isUpi,
           grossAmount,
           vendorRate,
@@ -396,7 +470,7 @@ const Commission = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedMerchantId, dateFilter, customStartDate, customEndDate]);
 
   useEffect(() => {
     loadData();
@@ -444,6 +518,7 @@ const Commission = () => {
       // 3. Status Tab Filter
       if (statusTab === 'PAID' && c.status !== 'Paid') return false;
       if (statusTab === 'PENDING' && c.status !== 'Pending') return false;
+      if (statusTab === 'FAILED' && c.status !== 'Failed' && c.status !== 'Cancelled') return false;
 
       // 4. Search Filter
       if (searchQuery.trim()) {
@@ -462,22 +537,22 @@ const Commission = () => {
       if (dateFilter === 'TODAY') {
         if (c.dateObj < startOfToday) return false;
       } else if (dateFilter === 'LAST_7_DAYS') {
-        const sevenDaysAgo = new Date(now);
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        const sevenDaysAgo = new Date(startOfToday);
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
         if (c.dateObj < sevenDaysAgo) return false;
       } else if (dateFilter === 'LAST_30_DAYS') {
-        const thirtyDaysAgo = new Date(now);
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const thirtyDaysAgo = new Date(startOfToday);
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
         if (c.dateObj < thirtyDaysAgo) return false;
       } else if (dateFilter === 'CUSTOM') {
         if (customStartDate) {
-          const s = new Date(customStartDate);
-          s.setHours(0, 0, 0, 0);
+          const [y, m, d] = customStartDate.split('-').map(Number);
+          const s = new Date(y, m - 1, d, 0, 0, 0, 0);
           if (c.dateObj < s) return false;
         }
         if (customEndDate) {
-          const e = new Date(customEndDate);
-          e.setHours(23, 59, 59, 999);
+          const [y, m, d] = customEndDate.split('-').map(Number);
+          const e = new Date(y, m - 1, d, 23, 59, 59, 999);
           if (c.dateObj > e) return false;
         }
       }
@@ -486,7 +561,7 @@ const Commission = () => {
     });
   }, [transactions, selectedMerchantId, merchants, selectedPaymentMode, statusTab, searchQuery, dateFilter, customStartDate, customEndDate]);
 
-  // Aggregate KPI Metrics
+  // Aggregate KPI Metrics (only Paid/Success transactions count toward settled revenue & commission)
   const stats = useMemo(() => {
     let totalGrossVolume = 0;
     let totalUpiGrossVolume = 0;
@@ -498,18 +573,21 @@ const Commission = () => {
     let cashCount = 0;
 
     filteredCommissions.forEach(c => {
-      totalGrossVolume += c.grossAmount;
-      if (c.isUpi) {
-        totalUpiGrossVolume += c.grossAmount;
-        totalPlatformCommission += c.platformCommission;
-        totalPgVendorFee += c.vendorFee;
-        totalTdrDeducted += c.totalTdrDeducted;
-        totalNetSettlement += c.netSettlement;
-        upiCount++;
-      } else {
-        totalNetSettlement += c.grossAmount;
-        cashCount++;
+      const countsTowardSettlement = statusTab === 'PAID' || statusTab === 'ALL' ? c.status === 'Paid' : true;
+      if (countsTowardSettlement) {
+        totalGrossVolume += c.grossAmount;
+        if (c.isUpi) {
+          totalUpiGrossVolume += c.grossAmount;
+          totalPlatformCommission += c.platformCommission;
+          totalPgVendorFee += c.vendorFee;
+          totalTdrDeducted += c.totalTdrDeducted;
+          totalNetSettlement += c.netSettlement;
+        } else {
+          totalNetSettlement += c.grossAmount;
+        }
       }
+      if (c.isUpi) upiCount++;
+      else cashCount++;
     });
 
     const totalRecords = filteredCommissions.length;
@@ -551,9 +629,89 @@ const Commission = () => {
       effectivePlatformRate,
       effectiveVendorRate,
       effectiveTdrRate,
-      effectiveNetRate
+      effectiveNetRate,
+      activeMerchant
     };
-  }, [filteredCommissions, selectedMerchantId, merchants]);
+  }, [filteredCommissions, selectedMerchantId, merchants, statusTab]);
+
+  // Merchant-Wise Commission Summary (for Admin & clear reporting)
+  const merchantSummary = useMemo(() => {
+    const map = {};
+    filteredCommissions.forEach(c => {
+      if (statusTab === 'ALL' && c.status !== 'Paid') return;
+      const key = c.merchantId ? `id_${c.merchantId}` : `name_${c.merchantName}`;
+      if (!map[key]) {
+        map[key] = {
+          merchantId: c.merchantId,
+          merchantName: c.merchantName || 'Standard Partner',
+          txCount: 0,
+          upiCount: 0,
+          grossUpi: 0,
+          grossTotal: 0,
+          vendorFee: 0,
+          platformCommission: 0,
+          totalTdr: 0,
+          netSettlement: 0
+        };
+      }
+      const row = map[key];
+      row.txCount += 1;
+      row.grossTotal += c.grossAmount;
+      if (c.isUpi) {
+        row.upiCount += 1;
+        row.grossUpi += c.grossAmount;
+        row.vendorFee += c.vendorFee;
+        row.platformCommission += c.platformCommission;
+        row.totalTdr += c.totalTdrDeducted;
+        row.netSettlement += c.netSettlement;
+      } else {
+        row.netSettlement += c.grossAmount;
+      }
+    });
+
+    return Object.values(map)
+      .map(r => ({
+        ...r,
+        vendorRate: r.grossUpi > 0 ? ((r.vendorFee / r.grossUpi) * 100).toFixed(2) : '0.00',
+        platformRate: r.grossUpi > 0 ? ((r.platformCommission / r.grossUpi) * 100).toFixed(2) : '0.00',
+        tdrRate: r.grossUpi > 0 ? ((r.totalTdr / r.grossUpi) * 100).toFixed(2) : '0.00'
+      }))
+      .sort((a, b) => b.grossTotal - a.grossTotal);
+  }, [filteredCommissions, statusTab]);
+
+  // Dynamic Chart Series (By Merchant when viewing All, or By Date when filtered to a Merchant)
+  const chartSeries = useMemo(() => {
+    const isGlobal = !selectedMerchantId || selectedMerchantId === 'ALL' || selectedMerchantId === 'undefined' || selectedMerchantId === 'null';
+    if (isGlobal && merchantSummary.length > 0) {
+      const top = merchantSummary.slice(0, 8);
+      return {
+        title: 'Merchant-Wise Commission Comparison',
+        subtitle: 'Actual Platform Commission vs PG Vendor Fee by Merchant',
+        labels: top.map(m => (m.merchantName.length > 18 ? m.merchantName.slice(0, 16) + '…' : m.merchantName)),
+        platformData: top.map(m => Number(m.platformCommission.toFixed(2))),
+        vendorData: top.map(m => Number(m.vendorFee.toFixed(2)))
+      };
+    }
+
+    // Group by date for single merchant or empty state
+    const byDate = {};
+    filteredCommissions.forEach(c => {
+      if (statusTab === 'ALL' && c.status !== 'Paid') return;
+      if (!c.isUpi) return;
+      const key = c.dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      if (!byDate[key]) byDate[key] = { sortTs: new Date(c.dateObj.getFullYear(), c.dateObj.getMonth(), c.dateObj.getDate()).getTime(), plat: 0, vendor: 0 };
+      byDate[key].plat += c.platformCommission;
+      byDate[key].vendor += c.vendorFee;
+    });
+    const sorted = Object.entries(byDate).sort((a, b) => a[1].sortTs - b[1].sortTs).slice(-14);
+    return {
+      title: 'Daily Commission Trajectory',
+      subtitle: 'Actual Platform Commission vs PG Vendor Fee per Day',
+      labels: sorted.length ? sorted.map(([k]) => k) : ['No Data'],
+      platformData: sorted.length ? sorted.map(([, v]) => Number(v.plat.toFixed(2))) : [0],
+      vendorData: sorted.length ? sorted.map(([, v]) => Number(v.vendor.toFixed(2))) : [0]
+    };
+  }, [selectedMerchantId, merchantSummary, filteredCommissions, statusTab]);
 
   // Pagination Slicing
   const totalPages = Math.ceil(filteredCommissions.length / pageSize) || 1;
@@ -562,23 +720,80 @@ const Commission = () => {
     return filteredCommissions.slice(startIdx, startIdx + pageSize);
   }, [filteredCommissions, currentPage, pageSize]);
 
-  // CSV Export Handler
+  // CSV Export Handler (includes Merchant-Wise Summary + Detailed Ledger + Totals)
   const exportCommissionLedger = () => {
     if (!filteredCommissions.length) {
-      showWarning('No commission vouchers available to export for current criteria.', 'Export Notice');
+      showWarning('No commission records available to export for current criteria.', 'Export Notice');
       return;
     }
 
+    const activeMerchLabel = stats.activeMerchant
+      ? (stats.activeMerchant.merchantName || stats.activeMerchant.name)
+      : 'All Partner Merchants';
+
+    const reportMeta = [
+      ['eCollect Commission & Settlement Report'],
+      ['Merchant Scope', `"${activeMerchLabel}"`],
+      ['Date Filter', `"${dateFilter === 'CUSTOM' ? `${customStartDate || '-'} to ${customEndDate || '-'}` : dateFilter}"`],
+      ['Payment Mode', `"${selectedPaymentMode}"`],
+      ['Status Filter', `"${statusTab}"`],
+      ['Generated On', `"${new Date().toLocaleString('en-IN')}"`],
+      []
+    ];
+
+    const summaryHeaders = [
+      'Merchant Name',
+      'Total Txns',
+      'UPI Txns',
+      'Gross UPI Amount (INR)',
+      'PG Vendor Rate (%)',
+      'PG Vendor Fee (INR)',
+      'Platform Commission Rate (%)',
+      'Platform Commission (INR)',
+      'Total TDR Rate (%)',
+      'Total TDR (INR)',
+      'Net Settlement (INR)'
+    ];
+
+    const summaryRows = merchantSummary.map(m => [
+      `"${m.merchantName}"`,
+      m.txCount,
+      m.upiCount,
+      m.grossUpi.toFixed(2),
+      m.vendorRate,
+      m.vendorFee.toFixed(2),
+      m.platformRate,
+      m.platformCommission.toFixed(2),
+      m.tdrRate,
+      m.totalTdr.toFixed(2),
+      m.netSettlement.toFixed(2)
+    ]);
+
+    const summaryTotalRow = [
+      '"TOTAL"',
+      stats.totalRecords,
+      stats.upiCount,
+      stats.totalUpiGrossVolume.toFixed(2),
+      stats.effectiveVendorRate,
+      stats.totalPgVendorFee.toFixed(2),
+      stats.effectivePlatformRate,
+      stats.totalPlatformCommission.toFixed(2),
+      stats.effectiveTdrRate,
+      stats.totalTdrDeducted.toFixed(2),
+      stats.totalNetSettlement.toFixed(2)
+    ];
+
     const headers = [
-      'Voucher ID',
+      'Txn ID',
       'Order ID',
       'Bank UTR',
       'Merchant Partner',
+      'Customer',
       'Payment Mode',
       'Gross Amount (INR)',
       'PG Vendor Rate (%)',
       'PG Vendor Fee (INR)',
-      'Platform Margin Rate (%)',
+      'Platform Commission Rate (%)',
       'Platform Commission (INR)',
       'Total TDR Rate (%)',
       'Total TDR Deducted (INR)',
@@ -592,6 +807,7 @@ const Commission = () => {
       `"${c.orderId}"`,
       `"${c.utr}"`,
       `"${c.merchantName}"`,
+      `"${c.customer}"`,
       `"${c.paymentMode}"`,
       c.grossAmount.toFixed(2),
       c.vendorRate.toFixed(2),
@@ -602,14 +818,27 @@ const Commission = () => {
       c.totalTdrDeducted.toFixed(2),
       c.netSettlement.toFixed(2),
       `"${c.status}"`,
-      `"${c.dateObj.toISOString()}"`
+      `"${c.dateObj.toLocaleString('en-IN')}"`
     ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const csvLines = [
+      ...reportMeta.map(r => r.join(',')),
+      ['MERCHANT-WISE SUMMARY'].join(','),
+      summaryHeaders.join(','),
+      ...summaryRows.map(r => r.join(',')),
+      summaryTotalRow.join(','),
+      '',
+      ['DETAILED TRANSACTION LEDGER'].join(','),
+      headers.join(','),
+      ...rows.map(e => e.join(','))
+    ];
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + csvLines.join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Commission_Settlement_Ledger_${new Date().toISOString().slice(0, 10)}.csv`);
+    const safeMerch = activeMerchLabel.replace(/[^a-zA-Z0-9]+/g, '_');
+    link.setAttribute('download', `Commission_Report_${safeMerch}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -625,9 +854,9 @@ const Commission = () => {
   const resetAllFilters = () => {
     setSelectedMerchantId('ALL');
     setSelectedPaymentMode('UPI');
-    setStatusTab('ALL');
+    setStatusTab('PAID');
     setSearchQuery('');
-    setDateFilter('ALL');
+    setDateFilter('TODAY');
     setCustomStartDate('');
     setCustomEndDate('');
   };
@@ -659,14 +888,14 @@ const Commission = () => {
             <div className="comm-scope-selector-box">
               <span className="comm-filter-icon"><CommIcons.Filter /></span>
               <select 
-                value={selectedMerchantId}
+                value={selectedMerchantId || 'ALL'}
                 onChange={(e) => setSelectedMerchantId(e.target.value)}
                 className="comm-scope-select"
               >
-                <option value="ALL">All Partner Merchants ({merchants.length})</option>
+                <option value="ALL">All Merchants ({merchants.length})</option>
                 {merchants.map(m => (
                   <option key={m.id} value={m.id}>
-                    {m.merchantName || m.name} (TDR: {m.settlementPercentage ?? '0.65'}% | PG: {m.pgVendorPercentage ?? '0.15'}% | Margin: {m.platformPercentage ?? '0.50'}%)
+                    {m.merchantName || m.name}
                   </option>
                 ))}
               </select>
@@ -674,7 +903,7 @@ const Commission = () => {
 
             <button className="comm-export-btn" onClick={exportCommissionLedger}>
               <CommIcons.Download />
-              <span>Export CSV</span>
+              <span>Export Report (CSV)</span>
             </button>
 
             <button className="comm-refresh-btn" onClick={loadData} title="Refresh Live Data">
@@ -682,6 +911,48 @@ const Commission = () => {
             </button>
           </div>
         </div>
+
+        {/* Active Merchant Rate Banner (when filtered by a specific merchant) */}
+        {stats.activeMerchant && (
+          <div style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            padding: '12px 18px',
+            borderRadius: '14px',
+            background: 'rgba(99, 102, 241, 0.1)',
+            border: '1px solid rgba(99, 102, 241, 0.3)',
+            fontSize: '13px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 700, color: '#a5b4fc' }}>Active Merchant Report:</span>
+              <strong style={{ color: '#fff', fontSize: '14px' }}>{stats.activeMerchant.merchantName || stats.activeMerchant.name}</strong>
+              <span style={{ color: '#94a3b8' }}>•</span>
+              <span style={{ color: '#fbbf24' }}>PG Vendor Fee: <strong>{stats.activeMerchant.pgVendorPercentage?.toFixed(2) ?? stats.effectiveVendorRate}%</strong></span>
+              <span style={{ color: '#94a3b8' }}>•</span>
+              <span style={{ color: '#34d399' }}>Platform Commission: <strong>{stats.activeMerchant.platformPercentage?.toFixed(2) ?? stats.effectivePlatformRate}%</strong></span>
+              <span style={{ color: '#94a3b8' }}>•</span>
+              <span style={{ color: '#f87171' }}>Total TDR: <strong>{stats.activeMerchant.settlementPercentage?.toFixed(2) ?? stats.effectiveTdrRate}%</strong></span>
+            </div>
+            <button
+              onClick={() => setSelectedMerchantId('ALL')}
+              style={{
+                background: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.15)',
+                color: '#e2e8f0',
+                padding: '5px 12px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: 600
+              }}
+            >
+              View All Merchants
+            </button>
+          </div>
+        )}
 
         {/* Executive KPI Stats Grid */}
         <div className="comm-kpi-grid">
@@ -746,26 +1017,26 @@ const Commission = () => {
           <div className="comm-chart-card is-col-8">
             <div className="chart-header-zone">
               <div>
-                <h3 className="chart-title">Commission & Revenue Trajectory</h3>
-                <span className="chart-subtitle">Platform Margin ({stats.effectivePlatformRate}%) vs PG Vendor Surcharge ({stats.effectiveVendorRate}%) Split</span>
+                <h3 className="chart-title">{chartSeries.title}</h3>
+                <span className="chart-subtitle">{chartSeries.subtitle}</span>
               </div>
-              <span className="velocity-metric-badge font-mono">UPI Rails Live</span>
+              <span className="velocity-metric-badge font-mono">Live Data</span>
             </div>
             <div className="chart-canvas-box">
               <Bar
                 data={{
-                  labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                  labels: chartSeries.labels,
                   datasets: [
                     {
-                      label: 'Our Platform Margin (₹)',
-                      data: [1500, 2200, 1800, 3100, 2800, 4200, 3600, 4900, 4100, 5600, 4800, stats.totalPlatformCommission || 6200],
+                      label: 'Platform Commission (₹)',
+                      data: chartSeries.platformData,
                       backgroundColor: 'rgba(16, 185, 129, 0.85)',
                       hoverBackgroundColor: '#10b981',
                       borderRadius: 6,
                     },
                     {
-                      label: 'PG Vendor Cut (₹)',
-                      data: [450, 660, 540, 930, 840, 1260, 1080, 1470, 1230, 1680, 1440, stats.totalPgVendorFee || 1860],
+                      label: 'PG Vendor Fee (₹)',
+                      data: chartSeries.vendorData,
                       backgroundColor: 'rgba(245, 158, 11, 0.85)',
                       hoverBackgroundColor: '#f59e0b',
                       borderRadius: 6,
@@ -808,7 +1079,7 @@ const Commission = () => {
             <div className="chart-header-zone">
               <div>
                 <h3 className="chart-title">UPI Volume Settlement Split</h3>
-                <span className="chart-subtitle">Gross distribution of funds</span>
+                <span className="chart-subtitle">Actual distribution of filtered UPI volume</span>
               </div>
             </div>
             <div className="chart-canvas-box doughnut-wrap">
@@ -816,15 +1087,17 @@ const Commission = () => {
                 data={{
                   labels: [
                     `Net Merchant Share (${stats.effectiveNetRate}%)`, 
-                    `Platform Profit (${stats.effectivePlatformRate}%)`, 
+                    `Platform Commission (${stats.effectivePlatformRate}%)`, 
                     `PG Vendor Fee (${stats.effectiveVendorRate}%)`
                   ],
                   datasets: [{
-                    data: [
-                      stats.totalNetSettlement || 9935,
-                      stats.totalPlatformCommission || 50,
-                      stats.totalPgVendorFee || 15
-                    ],
+                    data: (stats.totalNetSettlement + stats.totalPlatformCommission + stats.totalPgVendorFee) > 0
+                      ? [
+                          Number(stats.totalNetSettlement.toFixed(2)),
+                          Number(stats.totalPlatformCommission.toFixed(2)),
+                          Number(stats.totalPgVendorFee.toFixed(2))
+                        ]
+                      : [1, 0, 0],
                     backgroundColor: ['#6366f1', '#10b981', '#f59e0b'],
                     borderColor: 'var(--bgCard, #111827)',
                     borderWidth: 3,
@@ -858,36 +1131,188 @@ const Commission = () => {
 
         </div>
 
+        {/* Merchant-Wise Commission Summary Report */}
+        {merchantSummary.length > 0 && (
+          <div className="comm-directory-card" style={{ marginBottom: '20px' }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
+              padding: '16px 20px',
+              borderBottom: '1px solid rgba(255,255,255,0.07)'
+            }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f8fafc' }}>
+                  Merchant-Wise Commission Summary
+                </h3>
+                <span style={{ fontSize: '12px', color: '#94a3b8' }}>
+                  Click any merchant row to filter the detailed ledger below ({statusTab === 'PAID' ? 'Settled / Success transactions' : `${statusTab} transactions`})
+                </span>
+              </div>
+              <span className="velocity-metric-badge font-mono">
+                {merchantSummary.length} {merchantSummary.length === 1 ? 'Merchant' : 'Merchants'}
+              </span>
+            </div>
+
+            <div className="comm-table-viewport">
+              <table className="comm-data-table">
+                <thead>
+                  <tr>
+                    <th>Merchant Partner</th>
+                    <th>UPI Txns</th>
+                    <th>Gross UPI Amount</th>
+                    <th>PG Vendor Fee</th>
+                    <th>Platform Commission</th>
+                    <th>Total TDR</th>
+                    <th>Net Merchant Payout</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {merchantSummary.map((m) => {
+                    const isSelected = selectedMerchantId && String(selectedMerchantId) === String(m.merchantId);
+                    return (
+                      <tr
+                        key={m.merchantId || m.merchantName}
+                        className="comm-table-row"
+                        onClick={() => m.merchantId && setSelectedMerchantId(isSelected ? 'ALL' : String(m.merchantId))}
+                        style={{
+                          cursor: m.merchantId ? 'pointer' : 'default',
+                          background: isSelected ? 'rgba(99, 102, 241, 0.14)' : undefined
+                        }}
+                      >
+                        <td>
+                          <span className="agent-name font-bold">{m.merchantName}</span>
+                        </td>
+                        <td className="font-mono">{m.upiCount}</td>
+                        <td className="font-mono font-bold text-green">
+                          ₹{m.grossUpi.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </td>
+                        <td>
+                          <div className="fee-split-stack">
+                            <span className="fee-amount font-mono text-amber font-bold">₹{m.vendorFee.toFixed(2)}</span>
+                            <span className="fee-rate-sub font-mono text-muted">({m.vendorRate}%)</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="fee-split-stack">
+                            <span className="fee-amount font-mono text-green font-bold">₹{m.platformCommission.toFixed(2)}</span>
+                            <span className="fee-rate-sub font-mono text-muted">({m.platformRate}%)</span>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="fee-split-stack">
+                            <span className="fee-amount font-mono text-red font-bold">-₹{m.totalTdr.toFixed(2)}</span>
+                            <span className="fee-rate-sub font-mono text-muted">({m.tdrRate}%)</span>
+                          </div>
+                        </td>
+                        <td className="font-mono font-bold" style={{ color: '#818cf8' }}>
+                          ₹{m.netSettlement.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {merchantSummary.length > 1 && (
+                    <tr style={{ background: 'rgba(15, 23, 42, 0.75)', borderTop: '2px solid rgba(99, 102, 241, 0.35)' }}>
+                      <td className="font-bold" style={{ color: '#fff' }}>GRAND TOTAL</td>
+                      <td className="font-mono font-bold">{stats.upiCount}</td>
+                      <td className="font-mono font-bold text-green">
+                        ₹{stats.totalUpiGrossVolume.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </td>
+                      <td className="font-mono font-bold text-amber">
+                        ₹{stats.totalPgVendorFee.toLocaleString('en-IN', { minimumFractionDigits: 2 })} ({stats.effectiveVendorRate}%)
+                      </td>
+                      <td className="font-mono font-bold text-green">
+                        ₹{stats.totalPlatformCommission.toLocaleString('en-IN', { minimumFractionDigits: 2 })} ({stats.effectivePlatformRate}%)
+                      </td>
+                      <td className="font-mono font-bold text-red">
+                        -₹{stats.totalTdrDeducted.toLocaleString('en-IN', { minimumFractionDigits: 2 })} ({stats.effectiveTdrRate}%)
+                      </td>
+                      <td className="font-mono font-bold" style={{ color: '#818cf8' }}>
+                        ₹{stats.totalNetSettlement.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {/* Directory Ledger Card */}
         <div className="comm-directory-card">
           
           {/* Multi-Dimensional Filter Bar */}
           <div className="comm-filter-bar">
             
-            {/* Payment Rail Filter Switcher */}
-            <div className="status-segmented-tabs">
-              <button 
-                className={`tab-btn ${selectedPaymentMode === 'UPI' ? 'is-active' : ''}`}
-                onClick={() => setSelectedPaymentMode('UPI')}
-              >
-                ⚡ UPI Transactions ({stats.upiCount})
-              </button>
-              <button 
-                className={`tab-btn ${selectedPaymentMode === 'ALL' ? 'is-active' : ''}`}
-                onClick={() => setSelectedPaymentMode('ALL')}
-              >
-                All Payment Rails
-              </button>
-              <button 
-                className={`tab-btn ${selectedPaymentMode === 'CASH' ? 'is-active' : ''}`}
-                onClick={() => setSelectedPaymentMode('CASH')}
-              >
-                💵 Cash Collections
-              </button>
+            {/* Payment Rail & Status Filter Switchers */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
+              <div className="status-segmented-tabs">
+                <button 
+                  className={`tab-btn ${selectedPaymentMode === 'UPI' ? 'is-active' : ''}`}
+                  onClick={() => setSelectedPaymentMode('UPI')}
+                >
+                  ⚡ UPI ({stats.upiCount})
+                </button>
+                <button 
+                  className={`tab-btn ${selectedPaymentMode === 'ALL' ? 'is-active' : ''}`}
+                  onClick={() => setSelectedPaymentMode('ALL')}
+                >
+                  All Modes
+                </button>
+                <button 
+                  className={`tab-btn ${selectedPaymentMode === 'CASH' ? 'is-active' : ''}`}
+                  onClick={() => setSelectedPaymentMode('CASH')}
+                >
+                  💵 Cash
+                </button>
+              </div>
+
+              <div className="status-segmented-tabs">
+                <button 
+                  className={`tab-btn ${statusTab === 'PAID' ? 'is-active' : ''}`}
+                  onClick={() => setStatusTab('PAID')}
+                >
+                  ✓ Success / Settled
+                </button>
+                <button 
+                  className={`tab-btn ${statusTab === 'PENDING' ? 'is-active' : ''}`}
+                  onClick={() => setStatusTab('PENDING')}
+                >
+                  ⏳ Pending
+                </button>
+                <button 
+                  className={`tab-btn ${statusTab === 'FAILED' ? 'is-active' : ''}`}
+                  onClick={() => setStatusTab('FAILED')}
+                >
+                  ✕ Failed
+                </button>
+                <button 
+                  className={`tab-btn ${statusTab === 'ALL' ? 'is-active' : ''}`}
+                  onClick={() => setStatusTab('ALL')}
+                >
+                  All Status
+                </button>
+              </div>
             </div>
 
-            {/* Search & Custom Date Filter Cluster */}
+            {/* Search, Merchant & Custom Date Filter Cluster */}
             <div className="comm-search-cluster">
+              <select
+                value={selectedMerchantId || 'ALL'}
+                onChange={(e) => setSelectedMerchantId(e.target.value)}
+                className="comm-select-pill"
+                title="Filter by Merchant"
+              >
+                <option value="ALL">🏢 All Merchants</option>
+                {merchants.map(m => (
+                  <option key={m.id} value={m.id}>
+                    {m.merchantName || m.name}
+                  </option>
+                ))}
+              </select>
+
               <div className="comm-search-box">
                 <span className="search-symbol"><CommIcons.Search /></span>
                 <input
