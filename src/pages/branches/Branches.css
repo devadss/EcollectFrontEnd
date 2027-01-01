@@ -192,10 +192,25 @@
   justify-content: center;
 }
 
-.branches-kpi-icon.is-indigo { background: rgba(99, 102, 241, 0.15); color: #6366f1; }
-.branches-kpi-icon.is-green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-.branches-kpi-icon.is-red { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-.branches-kpi-icon.is-amber { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+.branches-kpi-icon.is-indigo {
+  background: rgba(99, 102, 241, 0.15);
+  color: #6366f1;
+}
+
+.branches-kpi-icon.is-green {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.branches-kpi-icon.is-red {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.branches-kpi-icon.is-amber {
+  background: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+}
 
 .branches-kpi-value {
   position: relative;
@@ -224,8 +239,15 @@
   font-weight: 700;
 }
 
-.branches-trend-tag.is-up { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-.branches-trend-tag.is-down { background: rgba(244, 63, 94, 0.12); color: #f43f5e; }
+.branches-trend-tag.is-up {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.branches-trend-tag.is-down {
+  background: rgba(244, 63, 94, 0.12);
+  color: #f43f5e;
+}
 
 /* ==========================================================================
    DIRECTORY CARD & FILTER BAR
@@ -292,7 +314,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  width: 280px;
+  width: 240px;
+  max-width: 100%;
 }
 
 .branches-search-box .search-symbol {
@@ -333,6 +356,10 @@
 .city-filter-select {
   height: 40px;
   padding: 0 14px;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
   border-radius: var(--radius-md, 10px);
   background: var(--bgPrimary, #090d16);
   border: 1px solid var(--borderColor, rgba(255, 255, 255, 0.08));
@@ -480,21 +507,30 @@
   color: #10b981;
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
-.branch-status-badge.is-active .status-glow-dot { background: #10b981; }
+
+.branch-status-badge.is-active .status-glow-dot {
+  background: #10b981;
+}
 
 .branch-status-badge.is-inactive {
   background: rgba(239, 68, 68, 0.12);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.25);
 }
-.branch-status-badge.is-inactive .status-glow-dot { background: #ef4444; }
+
+.branch-status-badge.is-inactive .status-glow-dot {
+  background: #ef4444;
+}
 
 .branch-status-badge.is-pending {
   background: rgba(168, 85, 247, 0.15);
   color: #a855f7;
   border: 1px solid rgba(168, 85, 247, 0.4);
 }
-.branch-status-badge.is-pending .status-glow-dot { background: #a855f7; }
+
+.branch-status-badge.is-pending .status-glow-dot {
+  background: #a855f7;
+}
 
 .status-glow-dot {
   width: 6px;
@@ -829,8 +865,17 @@
   flex-shrink: 0;
 }
 
-.action-icon-btn.is-edit:hover { background: rgba(6, 182, 212, 0.15); color: #06b6d4; border-color: #06b6d4; }
-.action-icon-btn.is-delete:hover { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: #ef4444; }
+.action-icon-btn.is-edit:hover {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+  border-color: #06b6d4;
+}
+
+.action-icon-btn.is-delete:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: #ef4444;
+}
 
 /* ==========================================================================
    TABLE VIEWPORT
@@ -920,9 +965,23 @@
   transition: all var(--transition-fast);
 }
 
-.table-action-btn.is-view:hover { background: var(--accentLight, rgba(99, 102, 241, 0.15)); color: var(--accent, #6366f1); border-color: var(--accent, #6366f1); }
-.table-action-btn.is-edit:hover { background: rgba(6, 182, 212, 0.15); color: #06b6d4; border-color: #06b6d4; }
-.table-action-btn.is-delete:hover { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: #ef4444; }
+.table-action-btn.is-view:hover {
+  background: var(--accentLight, rgba(99, 102, 241, 0.15));
+  color: var(--accent, #6366f1);
+  border-color: var(--accent, #6366f1);
+}
+
+.table-action-btn.is-edit:hover {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+  border-color: #06b6d4;
+}
+
+.table-action-btn.is-delete:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: #ef4444;
+}
 
 /* Empty state */
 .empty-branches-box {
@@ -981,6 +1040,7 @@
   .branches-kpi-grid {
     grid-template-columns: 1fr;
   }
+
   .branches-cards-grid {
     grid-template-columns: 1fr;
   }
@@ -1121,4 +1181,4 @@
 [data-theme-mode="light"] .branches-export-btn:hover {
   background: #f8fafc;
   border-color: #94a3b8;
-}
+}
