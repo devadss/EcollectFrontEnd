@@ -13,7 +13,7 @@ import {
 
 import DashboardLayout from '../../components/layouts/DashboardLayout'; 
 import LoadingAnimation from '../../components/common/LoadingAnimation';
-import { transactionApi, merchantApi, commissionApi } from '../../services/api';  
+import { transactionApi, merchantApi, commissionApi, branchApi, agentApi } from '../../services/api';  
 import { useMerchantContext } from '../../context/MerchantContext';
 import { useDialog } from '../../context/DialogContext';
 import { resolveTransactionStatus } from '../../utils/transactionUtils';
@@ -208,16 +208,20 @@ const Commission = () => {
   } = useMerchantContext();
 
   // Filter States
-  const [selectedPaymentMode, setSelectedPaymentMode] = useState('UPI'); // Default 'UPI' since commission is active on UPI
-  const [statusTab, setStatusTab] = useState('PAID'); // 'PAID' | 'PENDING' | 'FAILED' | 'ALL'
+  const [branches, setBranches] = useState([]);
+  const [agents, setAgents] = useState([]);
+  const [selectedBranchId, setSelectedBranchId] = useState('ALL');
+  const [selectedAgentId, setSelectedAgentId] = useState('ALL');
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState('ALL'); // 'ALL' | 'UPI' | 'CASH'
+  const [statusTab, setStatusTab] = useState('ALL'); // 'ALL' | 'PAID' | 'PENDING' | 'FAILED'
   const [searchQuery, setSearchQuery] = useState('');
-  const [dateFilter, setDateFilter] = useState('TODAY'); // 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'ALL' | 'CUSTOM'
+  const [dateFilter, setDateFilter] = useState('ALL'); // 'ALL' | 'TODAY' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'CUSTOM'
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(25);
 
   const formatLocalYMD = (d) => {
     const pad = (n) => String(n).padStart(2, '0');
@@ -275,16 +279,21 @@ const Commission = () => {
         }
       }
 
-      const [txRes, merchRes, configRes, commRes] = await Promise.allSettled([
+      const branchQuery = hasMerchant ? { merchantId: selectedMerchantId } : {};
+      const agentQuery = hasMerchant ? { merchantId: selectedMerchantId } : {};
+
+      const [txRes, merchRes, configRes, commRes, branchRes, agentRes] = await Promise.allSettled([
         transactionApi.getHistory(txParams),
         merchantApi.getAll(),
         merchantApi.getAllMerchantConfig ? merchantApi.getAllMerchantConfig() : Promise.resolve(null),
-        commissionApi.getAll ? commissionApi.getAll() : Promise.resolve(null)
+        commissionApi.getAll ? commissionApi.getAll() : Promise.resolve(null),
+        branchApi.getAll ? branchApi.getAll(branchQuery) : Promise.resolve(null),
+        agentApi.getAll ? agentApi.getAll(agentQuery) : Promise.resolve(null)
       ]);
 
       let rawTxList = [];
       if (txRes.status === 'fulfilled') {
-        const d = txRes.value?.data?.data || txRes.value?.data;
+        const d = txRes.value?.data?.data || txRes.value?.data?.items || txRes.value?.data?.result || txRes.value?.data;
         if (Array.isArray(d)) rawTxList = d;
 
         // Fetch remaining pages if 5000 limit reached
@@ -292,12 +301,29 @@ const Commission = () => {
         let lastBatchLen = rawTxList.length;
         while (lastBatchLen >= 5000 && pageNum <= 10) {
           const nextRes = await transactionApi.getHistory({ ...txParams, page: pageNum, Page: pageNum });
-          const nextData = nextRes?.data?.data || nextRes?.data;
+          const nextData = nextRes?.data?.data || nextRes?.data?.items || nextRes?.data?.result || nextRes?.data;
           if (!Array.isArray(nextData) || nextData.length === 0) break;
           rawTxList = rawTxList.concat(nextData);
           lastBatchLen = nextData.length;
           pageNum++;
         }
+      }
+
+      if (rawTxList.length === 0 && hasMerchant && transactionApi.getByMerchant) {
+        const mTxRes = await transactionApi.getByMerchant(selectedMerchantId).catch(() => null);
+        const mTxList = mTxRes?.data?.data || mTxRes?.data?.items || mTxRes?.data?.result || mTxRes?.data || [];
+        if (Array.isArray(mTxList) && mTxList.length > 0) {
+          rawTxList = mTxList;
+        }
+      }
+
+      if (branchRes?.status === 'fulfilled' && branchRes.value) {
+        const bList = branchRes.value?.data?.data || branchRes.value?.data?.items || branchRes.value?.data || [];
+        if (Array.isArray(bList)) setBranches(bList);
+      }
+      if (agentRes?.status === 'fulfilled' && agentRes.value) {
+        const aList = agentRes.value?.data?.data || agentRes.value?.data?.items || agentRes.value?.data || [];
+        if (Array.isArray(aList)) setAgents(aList);
       }
 
       let rawMerchants = [];
@@ -443,6 +469,9 @@ const Commission = () => {
           utr: t.bankReference || t.bank_reference || t.utrNumber || t.rRN || t.utr || 'N/A',
           merchantId: rawMid,
           merchantName: merchInfo.name,
+          branchId: String(t.branchId ?? t.BranchId ?? t.branch_id ?? ''),
+          branchName: t.branchName || t.branch_name || '',
+          agentId: String(t.agentId ?? t.AgentId ?? t.agent_id ?? ''),
           agentName: t.agentName || t.agent || 'Direct Branch',
           agentCode: t.agentCode || '',
           customer: t.customerName || t.customer_name || t.customer || 'Standard Customer',
@@ -479,7 +508,7 @@ const Commission = () => {
   // Reset page to 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedMerchantId, selectedPaymentMode, statusTab, searchQuery, dateFilter, customStartDate, customEndDate]);
+  }, [selectedMerchantId, selectedBranchId, selectedAgentId, selectedPaymentMode, statusTab, searchQuery, dateFilter, customStartDate, customEndDate]);
 
   const handleCopy = (text, id) => {
     navigator.clipboard.writeText(text);
@@ -509,6 +538,14 @@ const Commission = () => {
         if (!mIdMatches && !mNameMatches) {
           return false;
         }
+      }
+
+      // 1b. Branch & Agent Filter
+      if (selectedBranchId && selectedBranchId !== 'ALL') {
+        if (String(c.branchId) !== String(selectedBranchId)) return false;
+      }
+      if (selectedAgentId && selectedAgentId !== 'ALL') {
+        if (String(c.agentId) !== String(selectedAgentId)) return false;
       }
 
       // 2. Payment Rail Filter
@@ -559,7 +596,7 @@ const Commission = () => {
 
       return true;
     });
-  }, [transactions, selectedMerchantId, merchants, selectedPaymentMode, statusTab, searchQuery, dateFilter, customStartDate, customEndDate]);
+  }, [transactions, selectedMerchantId, selectedBranchId, selectedAgentId, merchants, selectedPaymentMode, statusTab, searchQuery, dateFilter, customStartDate, customEndDate]);
 
   // Aggregate KPI Metrics (only Paid/Success transactions count toward settled revenue & commission)
   const stats = useMemo(() => {
@@ -853,10 +890,12 @@ const Commission = () => {
 
   const resetAllFilters = () => {
     setSelectedMerchantId('ALL');
-    setSelectedPaymentMode('UPI');
-    setStatusTab('PAID');
+    setSelectedBranchId('ALL');
+    setSelectedAgentId('ALL');
+    setSelectedPaymentMode('ALL');
+    setStatusTab('ALL');
     setSearchQuery('');
-    setDateFilter('TODAY');
+    setDateFilter('ALL');
     setCustomStartDate('');
     setCustomEndDate('');
   };
@@ -1297,11 +1336,15 @@ const Commission = () => {
               </div>
             </div>
 
-            {/* Search, Merchant & Custom Date Filter Cluster */}
+            {/* Search, Merchant, Branch, Agent & Custom Date Filter Cluster */}
             <div className="comm-search-cluster">
               <select
                 value={selectedMerchantId || 'ALL'}
-                onChange={(e) => setSelectedMerchantId(e.target.value)}
+                onChange={(e) => {
+                  setSelectedMerchantId(e.target.value);
+                  setSelectedBranchId('ALL');
+                  setSelectedAgentId('ALL');
+                }}
                 className="comm-select-pill"
                 title="Filter by Merchant"
               >
@@ -1311,6 +1354,36 @@ const Commission = () => {
                     {m.merchantName || m.name}
                   </option>
                 ))}
+              </select>
+
+              <select
+                value={selectedBranchId}
+                onChange={(e) => setSelectedBranchId(e.target.value)}
+                className="comm-select-pill"
+                title="Filter by Branch"
+              >
+                <option value="ALL">🏛️ All Branches</option>
+                {branches.map(b => (
+                  <option key={b.id || b.branchId} value={String(b.id || b.branchId)}>
+                    {b.branchName || b.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={selectedAgentId}
+                onChange={(e) => setSelectedAgentId(e.target.value)}
+                className="comm-select-pill"
+                title="Filter by Agent"
+              >
+                <option value="ALL">👤 All Agents</option>
+                {agents
+                  .filter(a => selectedBranchId === 'ALL' || String(a.branchId || a.BranchId) === String(selectedBranchId))
+                  .map(a => (
+                    <option key={a.id || a.agentId} value={String(a.id || a.agentId)}>
+                      {a.agentName || a.name} {a.agentCode ? `(${a.agentCode})` : ''}
+                    </option>
+                  ))}
               </select>
 
               <div className="comm-search-box">
@@ -1556,6 +1629,8 @@ const Commission = () => {
                   <option value={25}>25</option>
                   <option value={50}>50</option>
                   <option value={100}>100</option>
+                  <option value={250}>250</option>
+                  <option value={500}>500</option>
                 </select>
                 <span>entries</span>
               </div>
