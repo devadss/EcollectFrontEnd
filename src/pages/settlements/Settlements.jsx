@@ -124,7 +124,7 @@ const SettleIcons = {
   ),
   Sparkles: () => (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z"/>
+      <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3z" />
     </svg>
   ),
   ArrowUp: () => (
@@ -160,63 +160,29 @@ const Settlements = () => {
   const navigate = useNavigate();
 
   // Global Merchant Scoping
-  const { 
-    merchants, 
-    selectedMerchantId, 
-    selectedMerchant, 
-    setSelectedMerchantId, 
-    isSoftwareAdmin 
+  const {
+    merchants,
+    selectedMerchantId,
+    selectedMerchant,
+    setSelectedMerchantId,
+    isSoftwareAdmin
   } = useMerchantContext();
 
   const [settlements, setSettlements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chartHorizon, setChartHorizon] = useState('6months'); // '6months' | 'year' | '30days'
-  const [stats, setStats] = useState({
-    totalSettled: 0,
-    pendingSettlements: 0,
-    totalAmount: 0,
-    thisMonth: 0,
-  });
   const [filter, setFilter] = useState({
     search: '',
     status: '',
+    datePreset: 'ALL',
     dateFrom: '',
     dateTo: '',
   });
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
-
-  const calculateStats = useCallback((data) => {
-    const total = data.reduce((sum, s) => sum + (Number(s.amount || s.saleAmount) || 0), 0);
-    const pending = data.filter(s => {
-      const st = String(s.status || '').toLowerCase().trim();
-      return st === 'pending' || st === 'pending approval';
-    }).length;
-    const completed = data.filter(s => {
-      const st = String(s.status || '').toLowerCase().trim();
-      return st === 'completed' || st === 'success' || st === 'settled';
-    }).length;
-
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
-
-    const monthTotal = data.filter(s => {
-      const d = parseAnyDate(s.date);
-      if (!d) return false;
-      return d.getFullYear() === currentYear && d.getMonth() === currentMonth;
-    }).reduce((sum, s) => sum + (Number(s.amount || s.saleAmount) || 0), 0);
-
-    setStats({
-      totalSettled: completed,
-      pendingSettlements: pending,
-      totalAmount: total,
-      thisMonth: monthTotal,
-    });
-  }, []);
+  const [pageSize, setPageSize] = useState(10);
 
   const loadSettlements = useCallback(async () => {
     try {
@@ -252,24 +218,24 @@ const Settlements = () => {
         }
 
         const rawDate = item.settlement_datetime || item.SettlementDateTime || item.settlementDateTime ||
-                        item.settlement_date || item.SettlementDate || item.settlementDate ||
-                        item.date || item.Date ||
-                        item.created_at || item.CreatedAt || item.createdAt ||
-                        item.trans_date || item.TransDate || item.transDate ||
-                        item.timestamp || item.Timestamp;
+          item.settlement_date || item.SettlementDate || item.settlementDate ||
+          item.date || item.Date ||
+          item.created_at || item.CreatedAt || item.createdAt ||
+          item.trans_date || item.TransDate || item.transDate ||
+          item.timestamp || item.Timestamp;
         const parsedDate = parseAnyDate(rawDate);
         const resolvedDate = parsedDate ? parsedDate.toISOString() : (rawDate || new Date().toISOString());
 
         const rawPayout = item.payout_amount ?? item.PayoutAmount ?? item.payoutAmount ??
-                          item.net_amount ?? item.NetAmount ?? item.netAmount ??
-                          item.settled_amount ?? item.SettledAmount ?? item.settledAmount ??
-                          item.amount_reimbursed ?? item.AmountReimbursed ??
-                          item.amount ?? item.Amount;
-        
+          item.net_amount ?? item.NetAmount ?? item.netAmount ??
+          item.settled_amount ?? item.SettledAmount ?? item.settledAmount ??
+          item.amount_reimbursed ?? item.AmountReimbursed ??
+          item.amount ?? item.Amount;
+
         const rawSale = item.sale_amount ?? item.SaleAmount ?? item.saleAmount ??
-                        item.gross_transaction_amount ?? item.GrossTransactionAmount ??
-                        item.gross_amount ?? item.GrossAmount ?? item.grossAmount ??
-                        item.amount ?? item.Amount;
+          item.gross_transaction_amount ?? item.GrossTransactionAmount ??
+          item.gross_amount ?? item.GrossAmount ?? item.grossAmount ??
+          item.amount ?? item.Amount;
 
         const payoutVal = Number(rawPayout !== undefined && rawPayout !== null ? rawPayout : (rawSale || 0));
         const saleVal = Number(rawSale !== undefined && rawSale !== null ? rawSale : payoutVal);
@@ -297,22 +263,154 @@ const Settlements = () => {
       });
 
       setSettlements(formatted);
-      calculateStats(formatted);
     } catch (err) {
       console.error('Error loading settlements:', err);
       setError(err?.response?.data?.message || err.message || 'Failed to load settlements');
       setSettlements([]);
-      calculateStats([]);
     } finally {
       setTimeout(() => {
         setLoading(false);
       }, 350);
     }
-  }, [selectedMerchantId, selectedMerchant, filter.dateFrom, filter.dateTo, filter.status, calculateStats]);
+  }, [selectedMerchantId, selectedMerchant, filter.dateFrom, filter.dateTo, filter.status]);
 
   useEffect(() => {
     loadSettlements();
   }, [loadSettlements]);
+
+  // Filtered settlements (search, status, and date preset/custom range)
+  const filteredSettlements = useMemo(() => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    return settlements.filter(s => {
+      const searchStr = (filter.search || '').toLowerCase().trim();
+      const matchesSearch = !searchStr ||
+        String(s.merchant || '').toLowerCase().includes(searchStr) ||
+        String(s.id || '').toLowerCase().includes(searchStr) ||
+        String(s.bankRef || '').toLowerCase().includes(searchStr) ||
+        String(s.bankName || '').toLowerCase().includes(searchStr) ||
+        String(s.accountNumber || '').toLowerCase().includes(searchStr);
+
+      const matchesStatus = !filter.status || (s.status || '').toLowerCase() === filter.status.toLowerCase();
+      if (!matchesSearch || !matchesStatus) return false;
+
+      if (filter.datePreset && filter.datePreset !== 'ALL') {
+        const d = parseAnyDate(s.date);
+        if (!d) return false;
+        if (filter.datePreset === 'TODAY') {
+          if (d < startOfToday) return false;
+        } else if (filter.datePreset === 'LAST_7_DAYS') {
+          const sevenDaysAgo = new Date(startOfToday);
+          sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+          if (d < sevenDaysAgo) return false;
+        } else if (filter.datePreset === 'LAST_30_DAYS') {
+          const thirtyDaysAgo = new Date(startOfToday);
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
+          if (d < thirtyDaysAgo) return false;
+        } else if (filter.datePreset === 'THIS_MONTH') {
+          if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return false;
+        } else if (filter.datePreset === 'CUSTOM') {
+          if (filter.dateFrom) {
+            const [y, m, day] = filter.dateFrom.split('-').map(Number);
+            const fromD = new Date(y, m - 1, day, 0, 0, 0, 0);
+            if (d < fromD) return false;
+          }
+          if (filter.dateTo) {
+            const [y, m, day] = filter.dateTo.split('-').map(Number);
+            const toD = new Date(y, m - 1, day, 23, 59, 59, 999);
+            if (d > toD) return false;
+          }
+        }
+      }
+
+      return true;
+    });
+  }, [settlements, filter]);
+
+  // Dynamic KPI Stats computed from filteredSettlements
+  const stats = useMemo(() => {
+    let totalSettled = 0;
+    let totalSettledAmount = 0;
+    let pendingSettlements = 0;
+    let pendingAmount = 0;
+    let totalAmount = 0;
+    let totalSaleAmount = 0;
+    let thisMonth = 0;
+    let thisMonthCount = 0;
+
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+
+    filteredSettlements.forEach(s => {
+      const payout = Number(s.amount || 0);
+      const sale = Number(s.saleAmount || payout || 0);
+      const st = String(s.status || '').toLowerCase().trim();
+
+      totalAmount += payout;
+      totalSaleAmount += sale;
+
+      if (st === 'pending' || st === 'pending approval' || st === 'processing') {
+        pendingSettlements++;
+        pendingAmount += payout;
+      } else if (st === 'completed' || st === 'success' || st === 'settled') {
+        totalSettled++;
+        totalSettledAmount += payout;
+      }
+
+      const d = parseAnyDate(s.date);
+      if (d && d.getFullYear() === currentYear && d.getMonth() === currentMonth) {
+        thisMonth += payout;
+        thisMonthCount++;
+      }
+    });
+
+    return {
+      totalSettled,
+      totalSettledAmount,
+      pendingSettlements,
+      pendingAmount,
+      totalAmount,
+      totalSaleAmount,
+      totalDeductions: Math.max(0, totalSaleAmount - totalAmount),
+      thisMonth,
+      thisMonthCount,
+      totalBatches: filteredSettlements.length
+    };
+  }, [filteredSettlements]);
+
+  // Merchant-Wise Settlement Summary
+  const merchantSummary = useMemo(() => {
+    const map = {};
+    filteredSettlements.forEach(s => {
+      const key = s.merchantId ? `id_${s.merchantId}` : `name_${s.merchant}`;
+      if (!map[key]) {
+        map[key] = {
+          merchantId: s.merchantId,
+          merchantName: s.merchant || 'Merchant Partner',
+          batches: 0,
+          completedCount: 0,
+          pendingCount: 0,
+          grossSale: 0,
+          netDisbursed: 0,
+          lastDate: null
+        };
+      }
+      const row = map[key];
+      const payout = Number(s.amount || 0);
+      const sale = Number(s.saleAmount || payout || 0);
+      const st = String(s.status || '').toLowerCase().trim();
+      row.batches += 1;
+      row.grossSale += sale;
+      row.netDisbursed += payout;
+      if (st === 'completed' || st === 'success' || st === 'settled') row.completedCount += 1;
+      else if (st === 'pending' || st === 'pending approval' || st === 'processing') row.pendingCount += 1;
+      const d = parseAnyDate(s.date);
+      if (d && (!row.lastDate || d > row.lastDate)) row.lastDate = d;
+    });
+    return Object.values(map).sort((a, b) => b.netDisbursed - a.netDisbursed);
+  }, [filteredSettlements]);
 
   // Settlement Bar Chart Data (Dynamic aggregation with multi-horizon support)
   const chartData = useMemo(() => {
@@ -336,7 +434,7 @@ const Settlements = () => {
         });
       }
 
-      settlements.forEach((s) => {
+      filteredSettlements.forEach((s) => {
         const d = parseAnyDate(s.date);
         if (!d) return;
         const key = `${d.getFullYear()}-${d.getMonth()}`;
@@ -367,7 +465,7 @@ const Settlements = () => {
         });
       }
 
-      settlements.forEach((s) => {
+      filteredSettlements.forEach((s) => {
         const d = parseAnyDate(s.date);
         if (!d) return;
         const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -389,7 +487,7 @@ const Settlements = () => {
       const monthlyVolumes = new Array(12).fill(0);
       const monthlyCounts = new Array(12).fill(0);
 
-      settlements.forEach((s) => {
+      filteredSettlements.forEach((s) => {
         const d = parseAnyDate(s.date);
         if (!d) return;
         const monthIdx = d.getMonth();
@@ -427,7 +525,7 @@ const Settlements = () => {
         hoverBackgroundColor: '#38bdf8',
       }]
     };
-  }, [settlements, chartHorizon]);
+  }, [filteredSettlements, chartHorizon]);
 
   const chartOptions = useMemo(() => ({
     responsive: true,
@@ -474,8 +572,8 @@ const Settlements = () => {
         grid: { color: 'rgba(255, 255, 255, 0.05)', drawBorder: false }
       },
       x: {
-        ticks: { 
-          color: '#94a3b8', 
+        ticks: {
+          color: '#94a3b8',
           font: { family: 'Plus Jakarta Sans', size: chartHorizon === '30days' ? 9.5 : 11, weight: '600' },
           maxRotation: chartHorizon === '30days' ? 45 : 0
         },
@@ -484,14 +582,14 @@ const Settlements = () => {
     }
   }), [chartHorizon]);
 
-  // Status Doughnut Distribution (Dynamic calculation from live settlements)
+  // Status Doughnut Distribution (Dynamic calculation from filtered settlements)
   const statusData = useMemo(() => {
     let completed = 0;
     let pending = 0;
     let processing = 0;
     let failed = 0;
 
-    settlements.forEach((s) => {
+    filteredSettlements.forEach((s) => {
       const st = String(s.status || '').toLowerCase().trim();
       if (st === 'completed' || st === 'success' || st === 'settled') {
         completed++;
@@ -518,7 +616,7 @@ const Settlements = () => {
         hoverOffset: 8,
       }]
     };
-  }, [settlements]);
+  }, [filteredSettlements]);
 
   const statusOptions = useMemo(() => ({
     responsive: true,
@@ -556,22 +654,6 @@ const Settlements = () => {
     }
   }), []);
 
-  const filteredSettlements = useMemo(() => {
-    return settlements.filter(s => {
-      const searchStr = (filter.search || '').toLowerCase().trim();
-      const matchesSearch = !searchStr || 
-        String(s.merchant || '').toLowerCase().includes(searchStr) ||
-        String(s.id || '').toLowerCase().includes(searchStr) ||
-        String(s.bankRef || '').toLowerCase().includes(searchStr) ||
-        String(s.bankName || '').toLowerCase().includes(searchStr) ||
-        String(s.accountNumber || '').toLowerCase().includes(searchStr);
-      
-      const matchesStatus = !filter.status || (s.status || '').toLowerCase() === filter.status.toLowerCase();
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [settlements, filter]);
-
   // Pagination Computations
   const totalPages = Math.max(1, Math.ceil(filteredSettlements.length / pageSize));
 
@@ -604,15 +686,15 @@ const Settlements = () => {
   };
 
   const handleResetFilter = () => {
-    setFilter({ search: '', status: '', dateFrom: '', dateTo: '' });
+    setFilter({ search: '', status: '', datePreset: 'ALL', dateFrom: '', dateTo: '' });
   };
 
   return (
     <DashboardLayout pageTitle="Settlements Telemetry">
       {loading && <LoadingAnimation message="Loading Merchant Settlements..." />}
-      
+
       <div className="settlements-root-container">
-        
+
         {/* Top Header Row */}
         <div className="settle-hero-header">
           <div className="settle-hero-titles">
@@ -651,19 +733,19 @@ const Settlements = () => {
 
         {/* KPI Metrics Grid */}
         <div className="settle-kpi-grid">
-          
+
           <div className="settle-kpi-card">
             <div className="settle-kpi-glow" style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 70%)' }}></div>
             <div className="settle-kpi-header">
-              <span className="settle-kpi-label">Total Settled</span>
+              <span className="settle-kpi-label">Completed Payouts</span>
               <div className="settle-kpi-icon is-green">
                 <SettleIcons.Check />
               </div>
             </div>
-            <div className="settle-kpi-value font-mono">{stats.totalSettled}</div>
+            <div className="settle-kpi-value font-mono">₹{Number(stats.totalSettledAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div className="settle-kpi-footer">
               <span className="settle-trend-tag is-up">
-                <SettleIcons.ArrowUp /> 12% this cycle
+                {stats.totalSettled} Completed {stats.totalSettled === 1 ? 'batch' : 'batches'}
               </span>
             </div>
           </div>
@@ -676,10 +758,10 @@ const Settlements = () => {
                 <SettleIcons.Clock />
               </div>
             </div>
-            <div className="settle-kpi-value font-mono">{stats.pendingSettlements}</div>
+            <div className="settle-kpi-value font-mono">₹{Number(stats.pendingAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div className="settle-kpi-footer">
               <span className="settle-trend-tag is-down">
-                <SettleIcons.ArrowDown /> 5% queue size
+                {stats.pendingSettlements} Pending {stats.pendingSettlements === 1 ? 'batch' : 'batches'}
               </span>
             </div>
           </div>
@@ -687,15 +769,15 @@ const Settlements = () => {
           <div className="settle-kpi-card">
             <div className="settle-kpi-glow" style={{ background: 'radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, transparent 70%)' }}></div>
             <div className="settle-kpi-header">
-              <span className="settle-kpi-label">Total Disbursed Volume</span>
+              <span className="settle-kpi-label">Gross Sale Volume</span>
               <div className="settle-kpi-icon is-cyan">
                 <SettleIcons.Wallet />
               </div>
             </div>
-            <div className="settle-kpi-value font-mono">₹{Number(stats.totalAmount).toLocaleString('en-IN')}</div>
+            <div className="settle-kpi-value font-mono">₹{Number(stats.totalSaleAmount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div className="settle-kpi-footer">
               <span className="settle-trend-tag is-up">
-                <SettleIcons.ArrowUp /> 18% gross growth
+                TDR/Deductions: ₹{Number(stats.totalDeductions).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
           </div>
@@ -703,15 +785,15 @@ const Settlements = () => {
           <div className="settle-kpi-card">
             <div className="settle-kpi-glow" style={{ background: 'radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%)' }}></div>
             <div className="settle-kpi-header">
-              <span className="settle-kpi-label">Current Month Volume</span>
+              <span className="settle-kpi-label">This Month Disbursed</span>
               <div className="settle-kpi-icon is-purple">
                 <SettleIcons.Trending />
               </div>
             </div>
-            <div className="settle-kpi-value font-mono">₹{Number(stats.thisMonth).toLocaleString('en-IN')}</div>
+            <div className="settle-kpi-value font-mono">₹{Number(stats.thisMonth).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
             <div className="settle-kpi-footer">
               <span className="settle-trend-tag is-up">
-                <SettleIcons.ArrowUp /> 8% vs last month
+                {stats.thisMonthCount} {stats.thisMonthCount === 1 ? 'batch' : 'batches'} this month
               </span>
             </div>
           </div>
@@ -720,7 +802,7 @@ const Settlements = () => {
 
         {/* Charts Section */}
         <div className="settle-charts-grid">
-          
+
           <div className="settle-chart-card flex-2">
             <div className="settle-chart-header">
               <div>
@@ -778,12 +860,96 @@ const Settlements = () => {
 
         </div>
 
+        {/* Merchant-Wise Settlement Summary (Admin & Multi-Merchant Clarity) */}
+        {merchantSummary.length > 0 && (
+          <div className="settle-table-section-card" style={{ marginBottom: '20px' }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '10px',
+              padding: '16px 20px',
+              borderBottom: '1px solid rgba(255,255,255,0.07)'
+            }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#f8fafc' }}>
+                  Merchant-Wise Settlement Summary
+                </h3>
+                <span style={{ fontSize: '12px', color: '#94a3b8' }}>
+                  Click any merchant row to filter settlements below
+                </span>
+              </div>
+              <span className="settle-id-badge font-mono">
+                {merchantSummary.length} {merchantSummary.length === 1 ? 'Merchant' : 'Merchants'}
+              </span>
+            </div>
+
+            <div className="settle-table-viewport">
+              <table className="settle-data-table">
+                <thead>
+                  <tr>
+                    <th>Merchant Partner</th>
+                    <th>Batches</th>
+                    <th>Completed</th>
+                    <th>Pending</th>
+                    <th>Gross Sale</th>
+                    <th>Deductions / TDR</th>
+                    <th>Net Disbursed</th>
+                    <th>Last Settlement</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {merchantSummary.map((m) => {
+                    const isSelected = isSoftwareAdmin && selectedMerchantId && String(selectedMerchantId) === String(m.merchantId);
+                    const deductions = Math.max(0, m.grossSale - m.netDisbursed);
+                    return (
+                      <tr
+                        key={m.merchantId || m.merchantName}
+                        className="settle-row-item"
+                        onClick={() => isSoftwareAdmin && m.merchantId && setSelectedMerchantId(isSelected ? 'ALL' : String(m.merchantId))}
+                        style={{
+                          cursor: isSoftwareAdmin && m.merchantId ? 'pointer' : 'default',
+                          background: isSelected ? 'rgba(6, 182, 212, 0.12)' : undefined
+                        }}
+                      >
+                        <td className="merchant-title">{m.merchantName}</td>
+                        <td className="font-mono">{m.batches}</td>
+                        <td className="font-mono" style={{ color: '#10b981', fontWeight: 700 }}>{m.completedCount}</td>
+                        <td className="font-mono" style={{ color: '#f59e0b', fontWeight: 700 }}>{m.pendingCount}</td>
+                        <td className="font-mono">₹{m.grossSale.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td className="font-mono" style={{ color: '#f87171' }}>-₹{deductions.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td className="settle-amount-val font-mono">₹{m.netDisbursed.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td className="settle-date-text">
+                          {m.lastDate ? m.lastDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {merchantSummary.length > 1 && (
+                    <tr style={{ background: 'rgba(15, 23, 42, 0.75)', borderTop: '2px solid rgba(6, 182, 212, 0.35)' }}>
+                      <td className="merchant-title" style={{ color: '#fff' }}>GRAND TOTAL</td>
+                      <td className="font-mono" style={{ fontWeight: 700 }}>{stats.totalBatches}</td>
+                      <td className="font-mono" style={{ color: '#10b981', fontWeight: 700 }}>{stats.totalSettled}</td>
+                      <td className="font-mono" style={{ color: '#f59e0b', fontWeight: 700 }}>{stats.pendingSettlements}</td>
+                      <td className="font-mono" style={{ fontWeight: 700 }}>₹{stats.totalSaleAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                      <td className="font-mono" style={{ color: '#f87171', fontWeight: 700 }}>-₹{stats.totalDeductions.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                      <td className="settle-amount-val font-mono">₹{stats.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                      <td></td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         {/* Filter & Table Card */}
         <div className="settle-table-section-card">
-          
+
           {/* Filter Bar */}
           <div className="settle-filter-bar">
-            
+
             <div className="filter-search-box">
               <span className="search-symbol">
                 <SettleIcons.Search />
@@ -826,23 +992,40 @@ const Settlements = () => {
                 <option value="Failed">Failed</option>
               </select>
 
-              <input
-                type="date"
-                value={filter.dateFrom}
-                onChange={(e) => setFilter({ ...filter, dateFrom: e.target.value })}
-                className="filter-date-input"
-                title="From Date"
-              />
-              
-              <input
-                type="date"
-                value={filter.dateTo}
-                onChange={(e) => setFilter({ ...filter, dateTo: e.target.value })}
-                className="filter-date-input"
-                title="To Date"
-              />
+              <select
+                value={filter.datePreset}
+                onChange={(e) => setFilter({ ...filter, datePreset: e.target.value })}
+                className="filter-select-dropdown"
+              >
+                <option value="ALL">📅 All Time</option>
+                <option value="TODAY">📅 Today</option>
+                <option value="LAST_7_DAYS">📅 Last 7 Days</option>
+                <option value="LAST_30_DAYS">📅 Last 30 Days</option>
+                <option value="THIS_MONTH">📅 This Month</option>
+                <option value="CUSTOM">📅 Custom Range</option>
+              </select>
 
-              {(filter.search || filter.status || filter.dateFrom || filter.dateTo) && (
+              {filter.datePreset === 'CUSTOM' && (
+                <>
+                  <input
+                    type="date"
+                    value={filter.dateFrom}
+                    onChange={(e) => setFilter({ ...filter, dateFrom: e.target.value })}
+                    className="filter-date-input"
+                    title="From Date"
+                  />
+
+                  <input
+                    type="date"
+                    value={filter.dateTo}
+                    onChange={(e) => setFilter({ ...filter, dateTo: e.target.value })}
+                    className="filter-date-input"
+                    title="To Date"
+                  />
+                </>
+              )}
+
+              {(filter.search || filter.status || filter.datePreset !== 'ALL' || filter.dateFrom || filter.dateTo) && (
                 <button className="filter-clear-btn" onClick={handleResetFilter}>
                   Reset
                 </button>
@@ -858,7 +1041,9 @@ const Settlements = () => {
                 <tr>
                   <th>Settlement ID</th>
                   <th>Merchant Partner</th>
-                  <th>Disbursed Amount</th>
+                  <th>Gross Sale</th>
+                  <th>Deductions / TDR</th>
+                  <th>Net Disbursed</th>
                   <th>Reconciliation Date</th>
                   <th>Bank Reference</th>
                   <th>Status</th>
@@ -868,7 +1053,7 @@ const Settlements = () => {
               <tbody>
                 {filteredSettlements.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="empty-state-cell">
+                    <td colSpan="9" className="empty-state-cell">
                       <div className="empty-state-box">
                         <span className="empty-symbol">🏦</span>
                         <h4>No settlement records found</h4>
@@ -879,6 +1064,9 @@ const Settlements = () => {
                 ) : (
                   paginatedSettlements.map((s) => {
                     const statusKey = (s.status || 'pending').toLowerCase();
+                    const grossSale = Number(s.saleAmount || s.amount || 0);
+                    const netPayout = Number(s.amount || 0);
+                    const deductions = Math.max(0, grossSale - netPayout);
 
                     return (
                       <tr key={s.id} className="settle-row-item">
@@ -901,13 +1089,23 @@ const Settlements = () => {
                           </div>
                         </td>
                         <td>
+                          <span className="font-mono">
+                            ₹{grossSale.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="font-mono" style={{ color: deductions > 0 ? '#f87171' : 'var(--textMuted)' }}>
+                            {deductions > 0 ? `-₹${deductions.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '₹0.00'}
+                          </span>
+                        </td>
+                        <td>
                           <span className="settle-amount-val font-mono">
-                            ₹{Number(s.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            ₹{netPayout.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </span>
                         </td>
                         <td>
                           <span className="settle-date-text">
-                            {s.date ? new Date(s.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
+                            {s.date ? new Date(s.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}
                           </span>
                         </td>
                         <td>
@@ -922,8 +1120,8 @@ const Settlements = () => {
                           </span>
                         </td>
                         <td style={{ textAlign: 'right' }}>
-                          <button 
-                            className="table-row-action-btn" 
+                          <button
+                            className="table-row-action-btn"
                             onClick={() => navigate(`/settlements/${s.id}`, { state: { settlement: s } })}
                             title="View Settlement Details"
                           >
@@ -945,38 +1143,38 @@ const Settlements = () => {
               <span>
                 Showing {filteredSettlements.length > 0 ? (currentPage - 1) * pageSize + 1 : 0} to {Math.min(currentPage * pageSize, filteredSettlements.length)} of {filteredSettlements.length} settlements
               </span>
-              
+
               <div className="settle-size-picker">
                 <span>Show:</span>
-                <select 
-                  value={pageSize} 
+                <select
+                  value={pageSize}
                   onChange={(e) => {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
                   className="settle-size-select"
                 >
-                  <option value={5}>5 entries</option>
                   <option value={10}>10 entries</option>
-                  <option value={20}>20 entries</option>
+                  <option value={25}>25 entries</option>
                   <option value={50}>50 entries</option>
+                  <option value={100}>100 entries</option>
                 </select>
               </div>
             </div>
 
             {totalPages > 1 && (
               <div className="settle-page-btn-group">
-                <button 
-                  className="settle-page-btn" 
-                  onClick={() => setCurrentPage(1)} 
+                <button
+                  className="settle-page-btn"
+                  onClick={() => setCurrentPage(1)}
                   disabled={currentPage === 1}
                   title="First Page"
                 >
                   «
                 </button>
-                <button 
-                  className="settle-page-btn" 
-                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))} 
+                <button
+                  className="settle-page-btn"
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                   disabled={currentPage === 1}
                   title="Previous Page"
                 >
@@ -1001,17 +1199,17 @@ const Settlements = () => {
                   })
                 }
 
-                <button 
-                  className="settle-page-btn" 
-                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))} 
+                <button
+                  className="settle-page-btn"
+                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                   disabled={currentPage === totalPages}
                   title="Next Page"
                 >
                   ›
                 </button>
-                <button 
-                  className="settle-page-btn" 
-                  onClick={() => setCurrentPage(totalPages)} 
+                <button
+                  className="settle-page-btn"
+                  onClick={() => setCurrentPage(totalPages)}
                   disabled={currentPage === totalPages}
                   title="Last Page"
                 >
@@ -1024,7 +1222,7 @@ const Settlements = () => {
         </div>
 
         {/* Official Printable Statement for PDF Export */}
-        <SettlementPrintLedger 
+        <SettlementPrintLedger
           settlements={filteredSettlements}
           stats={stats}
           merchantName={selectedMerchant?.merchantName || 'Primary Merchant'}
