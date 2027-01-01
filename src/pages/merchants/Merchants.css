@@ -7,6 +7,7 @@
   flex-direction: column;
   gap: 28px;
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   padding-top: 4px;
 }
@@ -201,10 +202,25 @@
   justify-content: center;
 }
 
-.merch-kpi-icon.is-indigo { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
-.merch-kpi-icon.is-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-.merch-kpi-icon.is-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-.merch-kpi-icon.is-red { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+.merch-kpi-icon.is-indigo {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+}
+
+.merch-kpi-icon.is-green {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.merch-kpi-icon.is-amber {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+.merch-kpi-icon.is-red {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
 
 .merch-kpi-value {
   position: relative;
@@ -231,8 +247,13 @@
   font-weight: 700;
 }
 
-.merch-trend-tag.is-up { color: #34d399; }
-.merch-trend-tag.is-down { color: #fbbf24; }
+.merch-trend-tag.is-up {
+  color: #34d399;
+}
+
+.merch-trend-tag.is-down {
+  color: #fbbf24;
+}
 
 /* ==========================================================================
    DIRECTORY CARD & FILTER BAR
@@ -304,17 +325,24 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
   padding: 0 12px;
-  min-width: 280px;
+  min-width: 260px;
+  flex: 1 1 260px;
+  max-width: 360px;
 }
 
-.search-symbol {
+.search-input-box .search-symbol {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
   color: #94a3b8;
   margin-right: 8px;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
-.merch-search-field {
+.search-input-box .merch-search-field {
   background: transparent;
   border: none;
   color: #ffffff;
@@ -322,6 +350,7 @@
   padding: 9px 0;
   outline: none;
   width: 100%;
+  min-width: 0;
 }
 
 .merch-search-field::placeholder {
@@ -607,25 +636,29 @@
    ========================================================================== */
 .merch-table-viewport {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   padding-top: 12px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .merch-data-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  table-layout: auto;
 }
 
 .merch-data-table th {
-  padding: 14px 16px;
-  font-size: 11.5px;
+  padding: 12px 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   color: #94a3b8;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
 }
 
 .merch-table-row {
@@ -638,8 +671,8 @@
 }
 
 .merch-table-row td {
-  padding: 14px 16px;
-  font-size: 13.5px;
+  padding: 12px 10px;
+  font-size: 13px;
   color: #e2e8f0;
   vertical-align: middle;
 }
@@ -949,10 +982,12 @@
   .merch-kpi-grid {
     grid-template-columns: 1fr;
   }
+
   .merch-hero-header {
     flex-direction: column;
     align-items: flex-start;
   }
+
   .search-input-box {
     width: 100%;
   }
@@ -1071,4 +1106,3 @@
   background: #f8fafc;
   border-color: #94a3b8;
 }
-
