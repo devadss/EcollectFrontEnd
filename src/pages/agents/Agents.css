@@ -192,10 +192,25 @@
   justify-content: center;
 }
 
-.agents-kpi-icon.is-indigo { background: rgba(99, 102, 241, 0.15); color: #6366f1; }
-.agents-kpi-icon.is-green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-.agents-kpi-icon.is-red { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
-.agents-kpi-icon.is-amber { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+.agents-kpi-icon.is-indigo {
+  background: rgba(99, 102, 241, 0.15);
+  color: #6366f1;
+}
+
+.agents-kpi-icon.is-green {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.agents-kpi-icon.is-red {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.agents-kpi-icon.is-amber {
+  background: rgba(168, 85, 247, 0.15);
+  color: #a855f7;
+}
 
 .agents-kpi-value {
   position: relative;
@@ -224,8 +239,15 @@
   font-weight: 700;
 }
 
-.agents-trend-tag.is-up { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-.agents-trend-tag.is-down { background: rgba(244, 63, 94, 0.12); color: #f43f5e; }
+.agents-trend-tag.is-up {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.agents-trend-tag.is-down {
+  background: rgba(244, 63, 94, 0.12);
+  color: #f43f5e;
+}
 
 /* ==========================================================================
    DIRECTORY CARD & FILTER BAR
@@ -395,6 +417,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  overflow: hidden;
   transition: all var(--transition-normal);
 }
 
@@ -462,14 +486,20 @@
   color: #10b981;
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
-.agent-status-badge.is-active .status-glow-dot { background: #10b981; }
+
+.agent-status-badge.is-active .status-glow-dot {
+  background: #10b981;
+}
 
 .agent-status-badge.is-inactive {
   background: rgba(239, 68, 68, 0.12);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.25);
 }
-.agent-status-badge.is-inactive .status-glow-dot { background: #ef4444; }
+
+.agent-status-badge.is-inactive .status-glow-dot {
+  background: #ef4444;
+}
 
 .status-glow-dot {
   width: 6px;
@@ -486,6 +516,8 @@
   border-radius: var(--radius-md, 10px);
   background: var(--bgPrimary, #090d16);
   border: 1px solid var(--borderLight, rgba(255, 255, 255, 0.04));
+  min-width: 0;
+  overflow: hidden;
 }
 
 .detail-item {
@@ -494,9 +526,13 @@
   gap: 8px;
   font-size: 12.5px;
   color: var(--textSecondary, #94a3b8);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .detail-text {
+  min-width: 0;
+  flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -578,8 +614,17 @@
   transition: all var(--transition-fast);
 }
 
-.action-icon-btn.is-edit:hover { background: rgba(6, 182, 212, 0.15); color: #06b6d4; border-color: #06b6d4; }
-.action-icon-btn.is-delete:hover { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: #ef4444; }
+.action-icon-btn.is-edit:hover {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+  border-color: #06b6d4;
+}
+
+.action-icon-btn.is-delete:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: #ef4444;
+}
 
 /* ==========================================================================
    TABLE VIEWPORT
@@ -679,9 +724,23 @@
   transition: all var(--transition-fast);
 }
 
-.table-action-btn.is-view:hover { background: var(--accentLight, rgba(99, 102, 241, 0.15)); color: var(--accent, #6366f1); border-color: var(--accent, #6366f1); }
-.table-action-btn.is-edit:hover { background: rgba(6, 182, 212, 0.15); color: #06b6d4; border-color: #06b6d4; }
-.table-action-btn.is-delete:hover { background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: #ef4444; }
+.table-action-btn.is-view:hover {
+  background: var(--accentLight, rgba(99, 102, 241, 0.15));
+  color: var(--accent, #6366f1);
+  border-color: var(--accent, #6366f1);
+}
+
+.table-action-btn.is-edit:hover {
+  background: rgba(6, 182, 212, 0.15);
+  color: #06b6d4;
+  border-color: #06b6d4;
+}
+
+.table-action-btn.is-delete:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: #ef4444;
+}
 
 /* Empty State */
 .empty-agents-box {
@@ -742,6 +801,7 @@
     align-items: stretch;
     gap: 12px;
   }
+
   .agents-search-cluster {
     width: 100%;
     justify-content: space-between;
@@ -754,38 +814,47 @@
     align-items: stretch;
     gap: 14px;
   }
+
   .agents-header-actions {
     width: 100%;
     justify-content: stretch;
   }
+
   .agents-export-btn,
   .agents-add-btn {
     flex: 1;
     justify-content: center;
   }
+
   .agents-kpi-grid {
     grid-template-columns: 1fr;
   }
+
   .agents-cards-grid {
     grid-template-columns: 1fr;
   }
+
   .status-segmented-tabs {
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
     -webkit-overflow-scrolling: touch;
   }
+
   .status-segmented-tabs .tab-btn {
     white-space: nowrap;
     flex-shrink: 0;
   }
+
   .agents-search-cluster {
     flex-direction: column;
     align-items: stretch;
   }
+
   .agents-search-box {
     width: 100%;
   }
+
   .merchant-filter-select {
     width: 100%;
   }
@@ -906,4 +975,4 @@
 [data-theme-mode="light"] .agents-export-btn:hover {
   background: #f8fafc;
   border-color: #94a3b8;
-}
+}
